@@ -60,7 +60,7 @@ Reasons: modes in a standard file that agents can read; less code to maintain; r
 
 | Decision | Reason |
 |---|---|
-| Typeface: Helvetica Now Text, Regular (400) and Medium (500), falling back to Helvetica Neue, Helvetica, Arial. | Changed in Figma from Helvetica Neue to Helvetica Now Text. To confirm. |
+| Typeface: Inter, Regular (400) and Medium (500), as a placeholder. The token is named `font-family.sans` so the typeface can change without renaming anything. Apps load Inter themselves. | The final typeface is not decided (Helvetica Neue and Helvetica Now Text have both been tried). Inter is free and has both weights. |
 | Eleven roles: display, heading xl to sm, body lg to sm, label md and sm, caption. Label is for text in controls, body for running text. | Covers product UI without decorative roles. |
 | Line heights sit on the 4px grid. Negative letter spacing from 20px and up. | Rhythm with the spacing scale; Helvetica needs tightening at larger sizes. |
 

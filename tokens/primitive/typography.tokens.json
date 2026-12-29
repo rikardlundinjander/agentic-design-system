@@ -1,11 +1,10 @@
 {
   "font-family": {
     "$type": "fontFamily",
-    "helvetica-now-text": {
+    "sans": {
       "$value": [
-        "Helvetica Now Text",
-        "Helvetica Neue",
-        "Helvetica",
+        "Inter",
+        "system-ui",
         "Arial",
         "sans-serif"
       ]

@@ -65,9 +65,8 @@
   },
   "typography": {
     "fontFamily": [
-      "Helvetica Now Text",
-      "Helvetica Neue",
-      "Helvetica",
+      "Inter",
+      "system-ui",
       "Arial",
       "sans-serif"
     ],

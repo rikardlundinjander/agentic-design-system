@@ -4,7 +4,7 @@
     "body": {
       "lg": {
         "$value": {
-          "fontFamily": "{font-family.helvetica-now-text}",
+          "fontFamily": "{font-family.sans}",
           "fontSize": "{font-size.450}",
           "fontWeight": "{font-weight.400}",
           "letterSpacing": "{letter-spacing.0}",
@@ -14,7 +14,7 @@
       },
       "md": {
         "$value": {
-          "fontFamily": "{font-family.helvetica-now-text}",
+          "fontFamily": "{font-family.sans}",
           "fontSize": "{font-size.400}",
           "fontWeight": "{font-weight.400}",
           "letterSpacing": "{letter-spacing.0}",
@@ -24,7 +24,7 @@
       },
       "sm": {
         "$value": {
-          "fontFamily": "{font-family.helvetica-now-text}",
+          "fontFamily": "{font-family.sans}",
           "fontSize": "{font-size.350}",
           "fontWeight": "{font-weight.400}",
           "letterSpacing": "{letter-spacing.0}",
@@ -35,7 +35,7 @@
     },
     "caption": {
       "$value": {
-        "fontFamily": "{font-family.helvetica-now-text}",
+        "fontFamily": "{font-family.sans}",
         "fontSize": "{font-size.300}",
         "fontWeight": "{font-weight.400}",
         "letterSpacing": "{letter-spacing.0}",
@@ -45,7 +45,7 @@
     },
     "display": {
       "$value": {
-        "fontFamily": "{font-family.helvetica-now-text}",
+        "fontFamily": "{font-family.sans}",
         "fontSize": "{font-size.1400}",
         "fontWeight": "{font-weight.500}",
         "letterSpacing": "{letter-spacing.neg30}",
@@ -56,7 +56,7 @@
     "heading": {
       "lg": {
         "$value": {
-          "fontFamily": "{font-family.helvetica-now-text}",
+          "fontFamily": "{font-family.sans}",
           "fontSize": "{font-size.800}",
           "fontWeight": "{font-weight.500}",
           "letterSpacing": "{letter-spacing.neg20}",
@@ -66,7 +66,7 @@
       },
       "md": {
         "$value": {
-          "fontFamily": "{font-family.helvetica-now-text}",
+          "fontFamily": "{font-family.sans}",
           "fontSize": "{font-size.600}",
           "fontWeight": "{font-weight.500}",
           "letterSpacing": "{letter-spacing.neg10}",
@@ -76,7 +76,7 @@
       },
       "sm": {
         "$value": {
-          "fontFamily": "{font-family.helvetica-now-text}",
+          "fontFamily": "{font-family.sans}",
           "fontSize": "{font-size.500}",
           "fontWeight": "{font-weight.500}",
           "letterSpacing": "{letter-spacing.neg10}",
@@ -86,7 +86,7 @@
       },
       "xl": {
         "$value": {
-          "fontFamily": "{font-family.helvetica-now-text}",
+          "fontFamily": "{font-family.sans}",
           "fontSize": "{font-size.1000}",
           "fontWeight": "{font-weight.500}",
           "letterSpacing": "{letter-spacing.neg20}",
@@ -98,7 +98,7 @@
     "label": {
       "md": {
         "$value": {
-          "fontFamily": "{font-family.helvetica-now-text}",
+          "fontFamily": "{font-family.sans}",
           "fontSize": "{font-size.350}",
           "fontWeight": "{font-weight.500}",
           "letterSpacing": "{letter-spacing.0}",
@@ -108,7 +108,7 @@
       },
       "sm": {
         "$value": {
-          "fontFamily": "{font-family.helvetica-now-text}",
+          "fontFamily": "{font-family.sans}",
           "fontSize": "{font-size.300}",
           "fontWeight": "{font-weight.500}",
           "letterSpacing": "{letter-spacing.0}",
