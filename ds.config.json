@@ -2,8 +2,7 @@
   "name": "Agentic Design System",
   "sourceOfTruth": "tokens",
   "platforms": [
-    "css",
-    "tailwind"
+    "css"
   ],
   "modes": {
     "color": [
