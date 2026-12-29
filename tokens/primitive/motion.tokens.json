@@ -1,0 +1,76 @@
+{
+  "duration": {
+    "0": {
+      "$value": {
+        "unit": "ms",
+        "value": 0
+      }
+    },
+    "100": {
+      "$value": {
+        "unit": "ms",
+        "value": 100
+      }
+    },
+    "150": {
+      "$value": {
+        "unit": "ms",
+        "value": 150
+      }
+    },
+    "200": {
+      "$value": {
+        "unit": "ms",
+        "value": 200
+      }
+    },
+    "300": {
+      "$value": {
+        "unit": "ms",
+        "value": 300
+      }
+    },
+    "400": {
+      "$value": {
+        "unit": "ms",
+        "value": 400
+      }
+    },
+    "$type": "duration"
+  },
+  "easing": {
+    "$type": "cubicBezier",
+    "in": {
+      "$value": [
+        0.3,
+        0,
+        1,
+        1
+      ]
+    },
+    "in-out": {
+      "$value": [
+        0.2,
+        0,
+        0,
+        1
+      ]
+    },
+    "linear": {
+      "$value": [
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    "out": {
+      "$value": [
+        0,
+        0,
+        0,
+        1
+      ]
+    }
+  }
+}

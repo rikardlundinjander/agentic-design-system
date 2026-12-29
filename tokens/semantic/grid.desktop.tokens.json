@@ -1,0 +1,24 @@
+{
+  "grid": {
+    "columns": {
+      "$type": "number",
+      "$value": "{columns.12}",
+      "$description": "Number of layout columns for page templates. Components never count columns."
+    },
+    "gutter": {
+      "$type": "dimension",
+      "$value": "{spacing.600}",
+      "$description": "Space between layout columns. Matches the body line height on desktop."
+    },
+    "margin": {
+      "$type": "dimension",
+      "$value": "{spacing.1200}",
+      "$description": "Space between the page edge and content. Always at least the gutter."
+    },
+    "max-width": {
+      "$type": "dimension",
+      "$value": "{container.xl}",
+      "$description": "Maximum content width."
+    }
+  }
+}

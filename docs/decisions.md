@@ -1,0 +1,72 @@
+# Decisions
+
+Every decision that shapes the system, with the reason. Agents read this file before changing tokens or components. Add a line when a decision is made; change a line when a decision changes, and say what it replaced.
+
+## Source of truth
+
+| Decision | Reason |
+|---|---|
+| Tokens in `tokens/` (DTCG JSON) are the source of truth. | The agent works in the repo, so what it reads there must be true. Changes get review, history and checks. |
+| Figma is an input, not a source. Changes in Figma are made in a branch and become a pull request against the JSON. | Designers keep a visual way in without creating a second truth. |
+| Three inputs, one path: a Figma branch, a prompt to an agent, or a direct JSON edit. All go through a pull request and the same checks. | It does not matter where a change started. |
+| The main Figma file is only changed by sync from code. If Figma and JSON differ, Figma is wrong. | Without this rule there are two truths as soon as something goes wrong. |
+
+## Setup
+
+| Decision | Reason |
+|---|---|
+| Platforms: web (CSS custom properties and Tailwind). | The first products are web. Style Dictionary can add platforms later. |
+| Color modes: light and dark. Viewport modes: desktop, tablet, mobile. | Viewport modes hold the grid today and leave room for responsive type. |
+| One brand. | No second brand exists yet. A brand layer between primitive and semantic is added when one does. |
+| Figma plan is not Enterprise, so code-to-Figma sync is manual (a plugin button, or Claude via the Figma connection). | The Figma REST API for variables needs Enterprise. |
+| Figma-to-repo sync is deferred. | Not needed until values are being copied from Figma to JSON by hand. Then try Tokens Studio, then a custom plugin. |
+| UI base: shadcn as a starting point, rewritten to the system's tokens, with Radix underneath. Radix directly where shadcn's anatomy is wrong. Decided per component. | One vocabulary for the agent; no translation layer from shadcn names to system names. |
+| Repo language: English. | Colleagues outside Sweden and all agent tools can read it. |
+
+## Token format
+
+| Decision | Reason |
+|---|---|
+| DTCG 2025.10, the first stable version. Files end in `.tokens.json`. | A stable standard that tools understand. |
+| One layer and one mode per file. Mode files contain exactly the same token names. | Switching mode is switching file. The check fails if a name is missing in one mode. |
+| `$type` on groups, not on every token. | Half the file size, and one class of mistakes removed. |
+| Colors are `{ colorSpace, components, hex }`; dimensions and durations are `{ value, unit }`. | Required by 2025.10. Tools can compute with values without parsing text. |
+| `$description` on every semantic and component token, saying when to use it. | A semantic token without a description is a token the agent guesses about. |
+| Three layers. Primitives reference nothing; semantic references primitives; component references semantic. Padding, gap and radius in components may reference primitives until three components share the same value and intent. Color always goes through semantic. | Predictable aliasing; one place to change each decision. |
+| Composite tokens for typography and transitions only. | These values are always applied together. Borders and shadows combine differently per component. |
+| Typography composites and transitions are owned by code. Figma stores typography as five variables per role and cannot store transitions; the import script builds the composites. | Figma's format should not decide the code's format. |
+| Line height is a px dimension inside the typography composite. | Matches the 4px grid. To verify: DTCG 2025.10 may expect a unitless number for `lineHeight`; adjust in the build if a tool rejects it. |
+
+## Typography
+
+| Decision | Reason |
+|---|---|
+| Typeface: Helvetica Now Text, Regular (400) and Medium (500), falling back to Helvetica Neue, Helvetica, Arial. | Changed in Figma from Helvetica Neue to Helvetica Now Text. To confirm. |
+| Eleven roles: display, heading xl to sm, body lg to sm, label md and sm, caption. Label is for text in controls, body for running text. | Covers product UI without decorative roles. |
+| Line heights sit on the 4px grid. Negative letter spacing from 20px and up. | Rhythm with the spacing scale; Helvetica needs tightening at larger sizes. |
+
+## Color
+
+| Decision | Reason |
+|---|---|
+| Neutral scale from `#F5F5F5` to `#111111`, even in perceived lightness (OKLCH), with tighter steps at the light end. | Surfaces and borders need small differences near white. |
+| Canvas is the page background; surface is what sits on it. Light: light grey canvas, white surface. Dark: `#111111` canvas, `#2A2A2A` surface. | Two levels give hierarchy without shadows. |
+| The accent hover gets darker in both modes. | White text on a lighter blue fails AA in dark mode. |
+| Tertiary text is not disabled. Tertiary carries information and must meet AA; disabled is exempt. Tertiary does not meet AA on `surface.subtle`, so it is not used there. | Mixing them makes disabled controls look like metadata and pushes metadata below AA. |
+| Four statuses (danger, warning, success, info) with the same five roles. Warning uses dark text on yellow. | White on yellow never reaches 4.5:1 while it still reads as yellow. |
+| Color is never the only signal for status. | Accessibility. |
+
+## Size and layout
+
+| Decision | Reason |
+|---|---|
+| Control heights are fixed: 32, 40, 48px. Buttons and inputs of the same size always have the same height. No vertical padding tokens. | Padding plus line height gave a 36px button next to a 40px input. |
+| Grid: desktop 12 columns, 24px gutter, 48px margin; tablet 8, 24, 32; mobile 4, 16, 16. Max width 1280px. Breakpoints 640, 1024, 1440. | Gutter matches the body line height; margin is never smaller than the gutter. |
+| Components never count grid columns. Columns belong to page templates; components use layout primitives (stack, wrapping row, sidebar plus content, auto-fit grid with a minimum column width). | Fewer numbers for the agent to get wrong; works on every screen. |
+
+## Not yet in the system
+
+| Missing | Added when |
+|---|---|
+| Shadows or elevation, and z-index levels | The first dialog, menu or tooltip. |
+| Monospace, chart palette, selection color | A product needs them. |

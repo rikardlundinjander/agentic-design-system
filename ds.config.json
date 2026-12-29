@@ -1,0 +1,52 @@
+{
+  "name": "Agentic Design System",
+  "sourceOfTruth": "tokens",
+  "platforms": ["css", "tailwind"],
+  "modes": {
+    "color": ["light", "dark"],
+    "viewport": ["desktop", "tablet", "mobile"]
+  },
+  "brands": ["default"],
+  "figma": {
+    "fileKey": "NLHyLpHwzSvNo5GOh88Awi",
+    "fileName": "Agentic Design System, Foundation",
+    "isInput": true,
+    "plan": "not-enterprise",
+    "codeToFigmaSync": "manual",
+    "figmaToRepoSync": "deferred",
+    "collections": {
+      "Primitives": { "modes": { "Value": "primitive/*" } },
+      "Theme": { "modes": { "Light": "semantic/color.light", "Dark": "semantic/color.dark" } },
+      "Device": {
+        "modes": { "Desktop": "semantic/base", "Tablet": "semantic/base", "Mobile": "semantic/base" },
+        "perMode": { "grid/*": "semantic/grid.{mode}" },
+        "composite": { "typography/*": "semantic/typography" }
+      },
+      "Component": { "modes": { "Default": "component/{group}" } }
+    },
+    "codeOwned": ["semantic/typography", "semantic/motion", "primitive/typography#font-family"]
+  },
+  "typography": {
+    "fontFamily": ["Helvetica Now Text", "Helvetica Neue", "Helvetica", "Arial", "sans-serif"],
+    "roles": {
+      "display": "Largest text, for hero statements. One per page at most.",
+      "heading/xl": "Page title.",
+      "heading/lg": "Major section heading.",
+      "heading/md": "Section heading.",
+      "heading/sm": "Subsection heading and card titles.",
+      "body/lg": "Lead paragraph or introduction text.",
+      "body/md": "Default running text.",
+      "body/sm": "Secondary running text, dense lists and table cells.",
+      "label/md": "Text in controls: buttons, tabs, field labels.",
+      "label/sm": "Small control text: tags, small buttons.",
+      "caption": "Smallest informational text: metadata, helper text under fields."
+    }
+  },
+  "motion": {
+    "transitions": {
+      "state": { "duration": "duration.150", "delay": "duration.0", "easing": "easing.in-out", "description": "Color and state changes such as hover and focus." },
+      "enter": { "duration": "duration.200", "delay": "duration.0", "easing": "easing.out", "description": "Elements appearing, such as menus and toasts." },
+      "exit": { "duration": "duration.150", "delay": "duration.0", "easing": "easing.in", "description": "Elements disappearing." }
+    }
+  }
+}

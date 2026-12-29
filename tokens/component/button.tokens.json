@@ -1,0 +1,214 @@
+{
+  "button": {
+    "border-width": {
+      "$type": "dimension",
+      "$value": "{border-width.default}",
+      "$description": "Border width of buttons that have a border."
+    },
+    "focus": {
+      "border": {
+        "$type": "color",
+        "$value": "{color.border.focus}",
+        "$description": "Border of the button in the focus state."
+      },
+      "border-width": {
+        "$type": "dimension",
+        "$value": "{border-width.focus}",
+        "$description": "Border width of the button in the focus state."
+      },
+      "offset": {
+        "$type": "dimension",
+        "$value": "{spacing.50}",
+        "$description": "Offset of the button in the focus state."
+      }
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "{spacing.200}",
+      "$description": "Space between icon and label."
+    },
+    "ghost": {
+      "$type": "color",
+      "default": {
+        "background": {
+          "$value": "{color.surface.transparent}",
+          "$description": "Background of the ghost button in the default state."
+        },
+        "text": {
+          "$value": "{color.text.primary}",
+          "$description": "Text of the ghost button in the default state."
+        }
+      },
+      "disabled": {
+        "background": {
+          "$value": "{color.surface.transparent}",
+          "$description": "Background of the ghost button in the disabled state."
+        },
+        "text": {
+          "$value": "{color.text.disabled}",
+          "$description": "Text of the ghost button in the disabled state."
+        }
+      },
+      "hover": {
+        "background": {
+          "$value": "{color.surface.hover}",
+          "$description": "Background of the ghost button in the hover state."
+        },
+        "text": {
+          "$value": "{color.text.primary}",
+          "$description": "Text of the ghost button in the hover state."
+        }
+      },
+      "pressed": {
+        "background": {
+          "$value": "{color.surface.pressed}",
+          "$description": "Background of the ghost button in the pressed state."
+        },
+        "text": {
+          "$value": "{color.text.primary}",
+          "$description": "Text of the ghost button in the pressed state."
+        }
+      }
+    },
+    "lg": {
+      "$type": "dimension",
+      "height": {
+        "$value": "{size.control.lg}",
+        "$description": "Height of the lg button."
+      },
+      "padding-x": {
+        "$value": "{spacing.500}",
+        "$description": "Padding x of the lg button."
+      }
+    },
+    "md": {
+      "$type": "dimension",
+      "height": {
+        "$value": "{size.control.md}",
+        "$description": "Height of the md button."
+      },
+      "padding-x": {
+        "$value": "{spacing.400}",
+        "$description": "Padding x of the md button."
+      }
+    },
+    "primary": {
+      "$type": "color",
+      "default": {
+        "background": {
+          "$value": "{color.surface.accent}",
+          "$description": "Background of the primary button in the default state."
+        },
+        "text": {
+          "$value": "{color.text.on-accent}",
+          "$description": "Text of the primary button in the default state."
+        }
+      },
+      "disabled": {
+        "background": {
+          "$value": "{color.surface.disabled}",
+          "$description": "Background of the primary button in the disabled state."
+        },
+        "text": {
+          "$value": "{color.text.disabled}",
+          "$description": "Text of the primary button in the disabled state."
+        }
+      },
+      "hover": {
+        "background": {
+          "$value": "{color.surface.accent-hover}",
+          "$description": "Background of the primary button in the hover state."
+        },
+        "text": {
+          "$value": "{color.text.on-accent}",
+          "$description": "Text of the primary button in the hover state."
+        }
+      },
+      "pressed": {
+        "background": {
+          "$value": "{color.surface.accent-pressed}",
+          "$description": "Background of the primary button in the pressed state."
+        },
+        "text": {
+          "$value": "{color.text.on-accent}",
+          "$description": "Text of the primary button in the pressed state."
+        }
+      }
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.control}",
+      "$description": "Corner radius of all buttons. Change this alias to change every button."
+    },
+    "secondary": {
+      "$type": "color",
+      "default": {
+        "background": {
+          "$value": "{color.surface.default}",
+          "$description": "Background of the secondary button in the default state."
+        },
+        "border": {
+          "$value": "{color.border.strong}",
+          "$description": "Border of the secondary button in the default state."
+        },
+        "text": {
+          "$value": "{color.text.primary}",
+          "$description": "Text of the secondary button in the default state."
+        }
+      },
+      "disabled": {
+        "background": {
+          "$value": "{color.surface.disabled}",
+          "$description": "Background of the secondary button in the disabled state."
+        },
+        "border": {
+          "$value": "{color.border.disabled}",
+          "$description": "Border of the secondary button in the disabled state."
+        },
+        "text": {
+          "$value": "{color.text.disabled}",
+          "$description": "Text of the secondary button in the disabled state."
+        }
+      },
+      "hover": {
+        "background": {
+          "$value": "{color.surface.hover}",
+          "$description": "Background of the secondary button in the hover state."
+        },
+        "border": {
+          "$value": "{color.border.strong}",
+          "$description": "Border of the secondary button in the hover state."
+        },
+        "text": {
+          "$value": "{color.text.primary}",
+          "$description": "Text of the secondary button in the hover state."
+        }
+      },
+      "pressed": {
+        "background": {
+          "$value": "{color.surface.pressed}",
+          "$description": "Background of the secondary button in the pressed state."
+        },
+        "border": {
+          "$value": "{color.border.strong}",
+          "$description": "Border of the secondary button in the pressed state."
+        },
+        "text": {
+          "$value": "{color.text.primary}",
+          "$description": "Text of the secondary button in the pressed state."
+        }
+      }
+    },
+    "sm": {
+      "$type": "dimension",
+      "height": {
+        "$value": "{size.control.sm}",
+        "$description": "Height of the sm button."
+      },
+      "padding-x": {
+        "$value": "{spacing.300}",
+        "$description": "Padding x of the sm button."
+      }
+    }
+  }
+}

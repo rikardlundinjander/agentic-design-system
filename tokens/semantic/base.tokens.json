@@ -1,0 +1,103 @@
+{
+  "border-width": {
+    "$type": "dimension",
+    "default": {
+      "$value": "{border-width.25}",
+      "$description": "Default border width for controls and containers."
+    },
+    "focus": {
+      "$value": "{border-width.50}",
+      "$description": "Width of the focus ring."
+    }
+  },
+  "motion": {
+    "duration": {
+      "$type": "duration",
+      "fast": {
+        "$value": "{duration.100}",
+        "$description": "Color changes, hover"
+      },
+      "instant": {
+        "$value": "{duration.0}",
+        "$description": "No animation; also the prefers-reduced-motion fallback"
+      },
+      "moderate": {
+        "$value": "{duration.200}",
+        "$description": "Small elements showing and hiding"
+      },
+      "slow": {
+        "$value": "{duration.300}",
+        "$description": "Panels, dialogs"
+      },
+      "slower": {
+        "$value": "{duration.400}",
+        "$description": "Large movements"
+      }
+    },
+    "easing": {
+      "$type": "cubicBezier",
+      "enter": {
+        "$value": "{easing.out}",
+        "$description": "Elements entering"
+      },
+      "exit": {
+        "$value": "{easing.in}",
+        "$description": "Elements leaving"
+      },
+      "standard": {
+        "$value": "{easing.in-out}",
+        "$description": "Movement within the screen"
+      }
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "container": {
+      "$value": "{radius.200}",
+      "$description": "Cards, panels, dialogs"
+    },
+    "control": {
+      "$value": "{radius.100}",
+      "$description": "Buttons, fields, tags"
+    },
+    "pill": {
+      "$value": "{radius.full}",
+      "$description": "Fully rounded elements"
+    }
+  },
+  "size": {
+    "$type": "dimension",
+    "control": {
+      "lg": {
+        "$value": "{size.1200}",
+        "$description": "Height of large buttons and fields"
+      },
+      "md": {
+        "$value": "{size.1000}",
+        "$description": "Height of default buttons and fields"
+      },
+      "sm": {
+        "$value": "{size.800}",
+        "$description": "Height of small buttons and fields"
+      }
+    },
+    "icon": {
+      "lg": {
+        "$value": "{size.600}",
+        "$description": "Icon in a large button or in navigation."
+      },
+      "md": {
+        "$value": "{size.500}",
+        "$description": "Default icon size."
+      },
+      "sm": {
+        "$value": "{size.400}",
+        "$description": "Icon in a small button or inline with text."
+      }
+    },
+    "touch-target": {
+      "$value": "{size.1100}",
+      "$description": "Minimum tap area on touch devices"
+    }
+  }
+}

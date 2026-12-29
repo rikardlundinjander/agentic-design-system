@@ -1,0 +1,119 @@
+{
+  "input": {
+    "border-width": {
+      "$type": "dimension",
+      "$value": "{border-width.default}",
+      "$description": "Border width of inputs at rest."
+    },
+    "default": {
+      "$type": "color",
+      "background": {
+        "$value": "{color.surface.default}",
+        "$description": "Background of the input in the default state."
+      },
+      "border": {
+        "$value": "{color.border.input}",
+        "$description": "Border of the input in the default state."
+      },
+      "placeholder": {
+        "$value": "{color.text.tertiary}",
+        "$description": "Placeholder of the input in the default state."
+      },
+      "text": {
+        "$value": "{color.text.primary}",
+        "$description": "Text of the input in the default state."
+      }
+    },
+    "disabled": {
+      "$type": "color",
+      "background": {
+        "$value": "{color.surface.disabled}",
+        "$description": "Background of the input in the disabled state."
+      },
+      "border": {
+        "$value": "{color.border.disabled}",
+        "$description": "Border of the input in the disabled state."
+      },
+      "placeholder": {
+        "$value": "{color.text.disabled}",
+        "$description": "Placeholder of the input in the disabled state."
+      },
+      "text": {
+        "$value": "{color.text.disabled}",
+        "$description": "Text of the input in the disabled state."
+      }
+    },
+    "focus": {
+      "background": {
+        "$type": "color",
+        "$value": "{color.surface.default}",
+        "$description": "Background of the input in the focus state."
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{color.border.focus}",
+        "$description": "Border of the input in the focus state."
+      },
+      "border-width": {
+        "$type": "dimension",
+        "$value": "{border-width.focus}",
+        "$description": "Border width of the input in the focus state."
+      },
+      "placeholder": {
+        "$type": "color",
+        "$value": "{color.text.tertiary}",
+        "$description": "Placeholder of the input in the focus state."
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{color.text.primary}",
+        "$description": "Text of the input in the focus state."
+      }
+    },
+    "height": {
+      "$type": "dimension",
+      "$value": "{size.control.md}",
+      "$description": "Height of inputs. Matches the md button so they align side by side."
+    },
+    "hover": {
+      "$type": "color",
+      "background": {
+        "$value": "{color.surface.default}",
+        "$description": "Background of the input in the hover state."
+      },
+      "border": {
+        "$value": "{color.border.strong}",
+        "$description": "Border of the input in the hover state."
+      },
+      "placeholder": {
+        "$value": "{color.text.tertiary}",
+        "$description": "Placeholder of the input in the hover state."
+      },
+      "text": {
+        "$value": "{color.text.primary}",
+        "$description": "Text of the input in the hover state."
+      }
+    },
+    "invalid": {
+      "$type": "color",
+      "border": {
+        "$value": "{color.border.danger}",
+        "$description": "Border of the input in the invalid state."
+      },
+      "message": {
+        "$value": "{color.text.danger}",
+        "$description": "Message of the input in the invalid state."
+      }
+    },
+    "padding-x": {
+      "$type": "dimension",
+      "$value": "{spacing.300}",
+      "$description": "Horizontal padding inside inputs."
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.control}",
+      "$description": "Corner radius of inputs."
+    }
+  }
+}

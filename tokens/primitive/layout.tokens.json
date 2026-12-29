@@ -1,0 +1,44 @@
+{
+  "breakpoint": {
+    "$type": "dimension",
+    "desktop": {
+      "$value": {
+        "unit": "px",
+        "value": 1024
+      }
+    },
+    "tablet": {
+      "$value": {
+        "unit": "px",
+        "value": 640
+      }
+    },
+    "wide": {
+      "$value": {
+        "unit": "px",
+        "value": 1440
+      }
+    }
+  },
+  "columns": {
+    "4": {
+      "$value": 4
+    },
+    "8": {
+      "$value": 8
+    },
+    "12": {
+      "$value": 12
+    },
+    "$type": "number"
+  },
+  "container": {
+    "$type": "dimension",
+    "xl": {
+      "$value": {
+        "unit": "px",
+        "value": 1280
+      }
+    }
+  }
+}

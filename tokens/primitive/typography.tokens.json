@@ -1,0 +1,158 @@
+{
+  "font-family": {
+    "$type": "fontFamily",
+    "helvetica-now-text": {
+      "$value": [
+        "Helvetica Now Text",
+        "Helvetica Neue",
+        "Helvetica",
+        "Arial",
+        "sans-serif"
+      ]
+    }
+  },
+  "font-size": {
+    "300": {
+      "$value": {
+        "unit": "px",
+        "value": 12
+      }
+    },
+    "350": {
+      "$value": {
+        "unit": "px",
+        "value": 14
+      }
+    },
+    "400": {
+      "$value": {
+        "unit": "px",
+        "value": 16
+      }
+    },
+    "450": {
+      "$value": {
+        "unit": "px",
+        "value": 18
+      }
+    },
+    "500": {
+      "$value": {
+        "unit": "px",
+        "value": 20
+      }
+    },
+    "600": {
+      "$value": {
+        "unit": "px",
+        "value": 24
+      }
+    },
+    "800": {
+      "$value": {
+        "unit": "px",
+        "value": 32
+      }
+    },
+    "1000": {
+      "$value": {
+        "unit": "px",
+        "value": 40
+      }
+    },
+    "1400": {
+      "$value": {
+        "unit": "px",
+        "value": 56
+      }
+    },
+    "$type": "dimension"
+  },
+  "font-weight": {
+    "400": {
+      "$value": 400
+    },
+    "500": {
+      "$value": 500
+    },
+    "$type": "fontWeight"
+  },
+  "letter-spacing": {
+    "0": {
+      "$value": {
+        "unit": "px",
+        "value": 0
+      }
+    },
+    "$type": "dimension",
+    "neg10": {
+      "$value": {
+        "unit": "px",
+        "value": -0.4000000059604645
+      }
+    },
+    "neg20": {
+      "$value": {
+        "unit": "px",
+        "value": -0.800000011920929
+      }
+    },
+    "neg30": {
+      "$value": {
+        "unit": "px",
+        "value": -1.2000000476837158
+      }
+    }
+  },
+  "line-height": {
+    "400": {
+      "$value": {
+        "unit": "px",
+        "value": 16
+      }
+    },
+    "500": {
+      "$value": {
+        "unit": "px",
+        "value": 20
+      }
+    },
+    "600": {
+      "$value": {
+        "unit": "px",
+        "value": 24
+      }
+    },
+    "700": {
+      "$value": {
+        "unit": "px",
+        "value": 28
+      }
+    },
+    "800": {
+      "$value": {
+        "unit": "px",
+        "value": 32
+      }
+    },
+    "1000": {
+      "$value": {
+        "unit": "px",
+        "value": 40
+      }
+    },
+    "1200": {
+      "$value": {
+        "unit": "px",
+        "value": 48
+      }
+    },
+    "1600": {
+      "$value": {
+        "unit": "px",
+        "value": 64
+      }
+    },
+    "$type": "dimension"
+  }
+}

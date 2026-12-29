@@ -1,0 +1,197 @@
+{
+  "color": {
+    "$type": "color",
+    "border": {
+      "danger": {
+        "$value": "{color.red.400}",
+        "$description": "Border that signals an error or a destructive action, e.g. a field with an error."
+      },
+      "default": {
+        "$value": "{color.neutral.700}",
+        "$description": "Cards, panels"
+      },
+      "disabled": {
+        "$value": "{color.neutral.800}",
+        "$description": "Border of a disabled control."
+      },
+      "focus": {
+        "$value": "{color.blue.400}",
+        "$description": "Focus ring"
+      },
+      "info": {
+        "$value": "{color.blue.400}",
+        "$description": "Border that signals neutral information, e.g. a field with an error."
+      },
+      "input": {
+        "$value": "{color.neutral.500}",
+        "$description": "Form fields (3:1)"
+      },
+      "strong": {
+        "$value": "{color.neutral.600}",
+        "$description": "Emphasized borders, secondary button"
+      },
+      "subtle": {
+        "$value": "{color.neutral.800}",
+        "$description": "Dividers inside a surface"
+      },
+      "success": {
+        "$value": "{color.green.400}",
+        "$description": "Border that signals a completed or successful result, e.g. a field with an error."
+      },
+      "warning": {
+        "$value": "{color.amber.400}",
+        "$description": "Border that signals a warning that needs attention, e.g. a field with an error."
+      }
+    },
+    "canvas": {
+      "default": {
+        "$value": "{color.neutral.950}",
+        "$description": "Page background"
+      }
+    },
+    "overlay": {
+      "$value": "{color.black-alpha.60}",
+      "$description": "Scrim behind dialogs and sheets"
+    },
+    "surface": {
+      "accent": {
+        "$value": "{color.blue.600}",
+        "$description": "Primary action"
+      },
+      "accent-hover": {
+        "$value": "{color.blue.700}",
+        "$description": "Primary action on hover. Darker in both modes so white text keeps AA."
+      },
+      "accent-pressed": {
+        "$value": "{color.blue.800}",
+        "$description": "Primary action while pressed."
+      },
+      "accent-subtle": {
+        "$value": "{color.blue.950}",
+        "$description": "Selected row, active tab"
+      },
+      "danger": {
+        "$value": "{color.red.600}",
+        "$description": "Filled badge or indicator that signals an error or a destructive action. Pair with text/on-danger."
+      },
+      "danger-subtle": {
+        "$value": "{color.red.950}",
+        "$description": "Background of a notice or banner that signals an error or a destructive action."
+      },
+      "default": {
+        "$value": "{color.neutral.900}",
+        "$description": "Cards, panels, fields"
+      },
+      "disabled": {
+        "$value": "{color.neutral.800}",
+        "$description": "Background of a disabled control."
+      },
+      "hover": {
+        "$value": "{color.neutral.800}",
+        "$description": "Hover on neutral elements"
+      },
+      "info": {
+        "$value": "{color.blue.600}",
+        "$description": "Filled badge or indicator that signals neutral information. Pair with text/on-info."
+      },
+      "info-subtle": {
+        "$value": "{color.blue.950}",
+        "$description": "Background of a notice or banner that signals neutral information."
+      },
+      "inverse": {
+        "$value": "{color.neutral.50}",
+        "$description": "Inverted surface, e.g. tooltip"
+      },
+      "pressed": {
+        "$value": "{color.neutral.700}",
+        "$description": "Pressed neutral element"
+      },
+      "subtle": {
+        "$value": "{color.neutral.800}",
+        "$description": "Muted areas inside a surface"
+      },
+      "success": {
+        "$value": "{color.green.600}",
+        "$description": "Filled badge or indicator that signals a completed or successful result. Pair with text/on-success."
+      },
+      "success-subtle": {
+        "$value": "{color.green.950}",
+        "$description": "Background of a notice or banner that signals a completed or successful result."
+      },
+      "transparent": {
+        "$value": "{color.transparent}",
+        "$description": "No fill, e.g. ghost button at rest"
+      },
+      "warning": {
+        "$value": "{color.amber.400}",
+        "$description": "Filled badge or indicator that signals a warning that needs attention. Pair with text/on-warning."
+      },
+      "warning-subtle": {
+        "$value": "{color.amber.950}",
+        "$description": "Background of a notice or banner that signals a warning that needs attention."
+      }
+    },
+    "text": {
+      "accent": {
+        "$value": "{color.blue.300}",
+        "$description": "Links, accent text"
+      },
+      "danger": {
+        "$value": "{color.red.300}",
+        "$description": "Text that signals an error or a destructive action, e.g. a message below a field."
+      },
+      "disabled": {
+        "$value": "{color.neutral.600}",
+        "$description": "Disabled text (exempt from WCAG contrast)"
+      },
+      "info": {
+        "$value": "{color.blue.300}",
+        "$description": "Text that signals neutral information, e.g. a message below a field."
+      },
+      "inverse": {
+        "$value": "{color.neutral.950}",
+        "$description": "Text on surface/inverse"
+      },
+      "on-accent": {
+        "$value": "{color.white}",
+        "$description": "Text on surface/accent"
+      },
+      "on-danger": {
+        "$value": "{color.white}",
+        "$description": "Text on surface/danger."
+      },
+      "on-info": {
+        "$value": "{color.white}",
+        "$description": "Text on surface/info."
+      },
+      "on-success": {
+        "$value": "{color.white}",
+        "$description": "Text on surface/success."
+      },
+      "on-warning": {
+        "$value": "{color.neutral.950}",
+        "$description": "Text on surface/warning."
+      },
+      "primary": {
+        "$value": "{color.neutral.50}",
+        "$description": "Headings, body text"
+      },
+      "secondary": {
+        "$value": "{color.neutral.300}",
+        "$description": "Supporting text"
+      },
+      "success": {
+        "$value": "{color.green.300}",
+        "$description": "Text that signals a completed or successful result, e.g. a message below a field."
+      },
+      "tertiary": {
+        "$value": "{color.neutral.400}",
+        "$description": "Metadata, placeholders, timestamps. Meets AA. Never for disabled"
+      },
+      "warning": {
+        "$value": "{color.amber.300}",
+        "$description": "Text that signals a warning that needs attention, e.g. a message below a field."
+      }
+    }
+  }
+}

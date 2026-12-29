@@ -1,0 +1,15 @@
+{
+  "name": "agentic-design-system",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A design system built for agents: DTCG tokens as source of truth, a component catalog, and checks that stop mistakes.",
+  "scripts": {
+    "tokens:import": "node scripts/import-figma.mjs",
+    "tokens:validate": "node scripts/validate-tokens.mjs",
+    "check": "npm run tokens:validate"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

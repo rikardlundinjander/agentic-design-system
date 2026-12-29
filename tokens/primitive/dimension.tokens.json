@@ -1,0 +1,200 @@
+{
+  "border-width": {
+    "25": {
+      "$value": {
+        "unit": "px",
+        "value": 1
+      }
+    },
+    "50": {
+      "$value": {
+        "unit": "px",
+        "value": 2
+      }
+    },
+    "$type": "dimension"
+  },
+  "radius": {
+    "0": {
+      "$value": {
+        "unit": "px",
+        "value": 0
+      }
+    },
+    "50": {
+      "$value": {
+        "unit": "px",
+        "value": 2
+      }
+    },
+    "100": {
+      "$value": {
+        "unit": "px",
+        "value": 4
+      }
+    },
+    "200": {
+      "$value": {
+        "unit": "px",
+        "value": 8
+      }
+    },
+    "400": {
+      "$value": {
+        "unit": "px",
+        "value": 16
+      }
+    },
+    "600": {
+      "$value": {
+        "unit": "px",
+        "value": 24
+      }
+    },
+    "$type": "dimension",
+    "full": {
+      "$value": {
+        "unit": "px",
+        "value": 9999
+      }
+    }
+  },
+  "size": {
+    "400": {
+      "$value": {
+        "unit": "px",
+        "value": 16
+      }
+    },
+    "500": {
+      "$value": {
+        "unit": "px",
+        "value": 20
+      }
+    },
+    "600": {
+      "$value": {
+        "unit": "px",
+        "value": 24
+      }
+    },
+    "800": {
+      "$value": {
+        "unit": "px",
+        "value": 32
+      }
+    },
+    "1000": {
+      "$value": {
+        "unit": "px",
+        "value": 40
+      }
+    },
+    "1100": {
+      "$value": {
+        "unit": "px",
+        "value": 44
+      }
+    },
+    "1200": {
+      "$value": {
+        "unit": "px",
+        "value": 48
+      }
+    },
+    "$type": "dimension"
+  },
+  "spacing": {
+    "0": {
+      "$value": {
+        "unit": "px",
+        "value": 0
+      }
+    },
+    "50": {
+      "$value": {
+        "unit": "px",
+        "value": 2
+      }
+    },
+    "100": {
+      "$value": {
+        "unit": "px",
+        "value": 4
+      }
+    },
+    "200": {
+      "$value": {
+        "unit": "px",
+        "value": 8
+      }
+    },
+    "300": {
+      "$value": {
+        "unit": "px",
+        "value": 12
+      }
+    },
+    "400": {
+      "$value": {
+        "unit": "px",
+        "value": 16
+      }
+    },
+    "500": {
+      "$value": {
+        "unit": "px",
+        "value": 20
+      }
+    },
+    "600": {
+      "$value": {
+        "unit": "px",
+        "value": 24
+      }
+    },
+    "800": {
+      "$value": {
+        "unit": "px",
+        "value": 32
+      }
+    },
+    "1000": {
+      "$value": {
+        "unit": "px",
+        "value": 40
+      }
+    },
+    "1200": {
+      "$value": {
+        "unit": "px",
+        "value": 48
+      }
+    },
+    "1600": {
+      "$value": {
+        "unit": "px",
+        "value": 64
+      }
+    },
+    "2000": {
+      "$value": {
+        "unit": "px",
+        "value": 80
+      }
+    },
+    "2400": {
+      "$value": {
+        "unit": "px",
+        "value": 96
+      }
+    },
+    "3200": {
+      "$value": {
+        "unit": "px",
+        "value": 128
+      }
+    },
+    "$type": "dimension"
+  }
+}
