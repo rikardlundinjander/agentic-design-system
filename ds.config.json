@@ -1,12 +1,24 @@
 {
   "name": "Agentic Design System",
   "sourceOfTruth": "tokens",
-  "platforms": ["css", "tailwind"],
+  "platforms": [
+    "css",
+    "tailwind"
+  ],
   "modes": {
-    "color": ["light", "dark"],
-    "viewport": ["desktop", "tablet", "mobile"]
+    "color": [
+      "light",
+      "dark"
+    ],
+    "viewport": [
+      "desktop",
+      "tablet",
+      "mobile"
+    ]
   },
-  "brands": ["default"],
+  "brands": [
+    "default"
+  ],
   "figma": {
     "fileKey": "NLHyLpHwzSvNo5GOh88Awi",
     "fileName": "Agentic Design System, Foundation",
@@ -15,19 +27,50 @@
     "codeToFigmaSync": "manual",
     "figmaToRepoSync": "deferred",
     "collections": {
-      "Primitives": { "modes": { "Value": "primitive/*" } },
-      "Theme": { "modes": { "Light": "semantic/color.light", "Dark": "semantic/color.dark" } },
-      "Device": {
-        "modes": { "Desktop": "semantic/base", "Tablet": "semantic/base", "Mobile": "semantic/base" },
-        "perMode": { "grid/*": "semantic/grid.{mode}" },
-        "composite": { "typography/*": "semantic/typography" }
+      "Primitives": {
+        "modes": {
+          "Value": "primitive/*"
+        }
       },
-      "Component": { "modes": { "Default": "component/{group}" } }
+      "Theme": {
+        "modes": {
+          "Light": "semantic/color.light",
+          "Dark": "semantic/color.dark"
+        }
+      },
+      "Device": {
+        "modes": {
+          "Desktop": "semantic/base",
+          "Tablet": "semantic/base",
+          "Mobile": "semantic/base"
+        },
+        "perMode": {
+          "grid/*": "semantic/grid.{mode}"
+        },
+        "composite": {
+          "typography/*": "semantic/typography"
+        }
+      },
+      "Component": {
+        "modes": {
+          "Default": "component/{group}"
+        }
+      }
     },
-    "codeOwned": ["semantic/typography", "semantic/motion", "primitive/typography#font-family"]
+    "codeOwned": [
+      "semantic/typography",
+      "semantic/motion",
+      "primitive/typography#font-family"
+    ]
   },
   "typography": {
-    "fontFamily": ["Helvetica Now Text", "Helvetica Neue", "Helvetica", "Arial", "sans-serif"],
+    "fontFamily": [
+      "Helvetica Now Text",
+      "Helvetica Neue",
+      "Helvetica",
+      "Arial",
+      "sans-serif"
+    ],
     "roles": {
       "display": "Largest text, for hero statements. One per page at most.",
       "heading/xl": "Page title.",
@@ -44,9 +87,184 @@
   },
   "motion": {
     "transitions": {
-      "state": { "duration": "duration.150", "delay": "duration.0", "easing": "easing.in-out", "description": "Color and state changes such as hover and focus." },
-      "enter": { "duration": "duration.200", "delay": "duration.0", "easing": "easing.out", "description": "Elements appearing, such as menus and toasts." },
-      "exit": { "duration": "duration.150", "delay": "duration.0", "easing": "easing.in", "description": "Elements disappearing." }
+      "state": {
+        "duration": "duration.150",
+        "delay": "duration.0",
+        "easing": "easing.in-out",
+        "description": "Color and state changes such as hover and focus."
+      },
+      "enter": {
+        "duration": "duration.200",
+        "delay": "duration.0",
+        "easing": "easing.out",
+        "description": "Elements appearing, such as menus and toasts."
+      },
+      "exit": {
+        "duration": "duration.150",
+        "delay": "duration.0",
+        "easing": "easing.in",
+        "description": "Elements disappearing."
+      }
     }
-  }
+  },
+  "contrast": [
+    {
+      "token": "color.text.primary",
+      "on": [
+        "color.canvas.default",
+        "color.surface.default",
+        "color.surface.subtle"
+      ],
+      "min": 4.5
+    },
+    {
+      "token": "color.text.secondary",
+      "on": [
+        "color.canvas.default",
+        "color.surface.default",
+        "color.surface.subtle"
+      ],
+      "min": 4.5
+    },
+    {
+      "token": "color.text.tertiary",
+      "on": [
+        "color.canvas.default",
+        "color.surface.default"
+      ],
+      "min": 4.5
+    },
+    {
+      "token": "color.text.accent",
+      "on": [
+        "color.canvas.default",
+        "color.surface.default"
+      ],
+      "min": 4.5
+    },
+    {
+      "token": "color.text.on-accent",
+      "on": [
+        "color.surface.accent",
+        "color.surface.accent-hover",
+        "color.surface.accent-pressed"
+      ],
+      "min": 4.5
+    },
+    {
+      "token": "color.text.inverse",
+      "on": [
+        "color.surface.inverse"
+      ],
+      "min": 4.5
+    },
+    {
+      "token": "color.border.input",
+      "on": [
+        "color.canvas.default",
+        "color.surface.default"
+      ],
+      "min": 3
+    },
+    {
+      "token": "color.border.focus",
+      "on": [
+        "color.canvas.default",
+        "color.surface.default"
+      ],
+      "min": 3
+    },
+    {
+      "token": "color.text.danger",
+      "on": [
+        "color.canvas.default",
+        "color.surface.default",
+        "color.surface.danger-subtle"
+      ],
+      "min": 4.5
+    },
+    {
+      "token": "color.text.on-danger",
+      "on": [
+        "color.surface.danger"
+      ],
+      "min": 4.5
+    },
+    {
+      "token": "color.border.danger",
+      "on": [
+        "color.surface.default"
+      ],
+      "min": 3
+    },
+    {
+      "token": "color.text.warning",
+      "on": [
+        "color.canvas.default",
+        "color.surface.default",
+        "color.surface.warning-subtle"
+      ],
+      "min": 4.5
+    },
+    {
+      "token": "color.text.on-warning",
+      "on": [
+        "color.surface.warning"
+      ],
+      "min": 4.5
+    },
+    {
+      "token": "color.border.warning",
+      "on": [
+        "color.surface.default"
+      ],
+      "min": 3
+    },
+    {
+      "token": "color.text.success",
+      "on": [
+        "color.canvas.default",
+        "color.surface.default",
+        "color.surface.success-subtle"
+      ],
+      "min": 4.5
+    },
+    {
+      "token": "color.text.on-success",
+      "on": [
+        "color.surface.success"
+      ],
+      "min": 4.5
+    },
+    {
+      "token": "color.border.success",
+      "on": [
+        "color.surface.default"
+      ],
+      "min": 3
+    },
+    {
+      "token": "color.text.info",
+      "on": [
+        "color.canvas.default",
+        "color.surface.default",
+        "color.surface.info-subtle"
+      ],
+      "min": 4.5
+    },
+    {
+      "token": "color.text.on-info",
+      "on": [
+        "color.surface.info"
+      ],
+      "min": 4.5
+    },
+    {
+      "token": "color.border.info",
+      "on": [
+        "color.surface.default"
+      ],
+      "min": 3
+    }
+  ]
 }

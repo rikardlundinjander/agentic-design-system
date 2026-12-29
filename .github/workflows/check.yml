@@ -1,0 +1,21 @@
+name: check
+
+# Blocking checks for every pull request. Runs the same command agents run locally.
+# Protect main in the repo settings: require this check to pass before merging.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check

@@ -7,9 +7,15 @@
   "scripts": {
     "tokens:import": "node scripts/import-figma.mjs",
     "tokens:validate": "node scripts/validate-tokens.mjs",
-    "check": "npm run tokens:validate"
+    "tokens:contrast": "node scripts/check-contrast.mjs",
+    "lint:hardcoded": "node scripts/lint-hardcoded.mjs",
+    "build": "node scripts/build-tokens.mjs",
+    "check": "npm run tokens:validate && npm run tokens:contrast && npm run lint:hardcoded && npm run build"
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "style-dictionary": "^5.8.1"
   }
 }
