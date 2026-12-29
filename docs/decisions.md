@@ -35,6 +35,7 @@ Every decision that shapes the system, with the reason. Agents read this file be
 | Three layers. Primitives reference nothing; semantic references primitives; component references semantic. Padding, gap and radius in components may reference primitives until three components share the same value and intent. Color always goes through semantic. | Predictable aliasing; one place to change each decision. |
 | Composite tokens for typography and transitions only. | These values are always applied together. Borders and shadows combine differently per component. |
 | Typography composites and transitions are owned by code. Figma stores typography as five variables per role and cannot store transitions; the import script builds the composites. | Figma's format should not decide the code's format. |
+| In CSS, each typography composite becomes one variable per property, e.g. `--typography-body-md-font-size`. No shorthand. | The CSS `font` shorthand drops letter spacing and broke line height in the build. |
 | Line height is a px dimension inside the typography composite. | Matches the 4px grid. To verify: DTCG 2025.10 may expect a unitless number for `lineHeight`; adjust in the build if a tool rejects it. |
 
 ## Typography
