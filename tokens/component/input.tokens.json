@@ -114,6 +114,26 @@
       "$type": "dimension",
       "$value": "{radius.control}",
       "$description": "Corner radius of inputs."
+    },
+    "transition": {
+      "$type": "transition",
+      "$value": "{motion.transition.state}",
+      "$description": "Transition for border color changes between states."
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "{spacing.100}",
+      "$description": "Space between the label, the field and the message."
+    },
+    "label": {
+      "$type": "color",
+      "$value": "{color.text.primary}",
+      "$description": "Label text above the field."
+    },
+    "description": {
+      "$type": "color",
+      "$value": "{color.text.secondary}",
+      "$description": "Help text under the field when there is no error."
     }
   }
 }

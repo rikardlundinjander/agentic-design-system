@@ -1,6 +1,4 @@
 {
   "$description": "Token renames not yet applied in Figma. Sync renames these variables in place (keeping their ids and bindings) and then removes the entry.",
-  "renames": [
-    { "from": "font-family.helvetica-now-text", "to": "font-family.sans", "reason": "Neutral name so the typeface can change without a rename." }
-  ]
+  "renames": []
 }

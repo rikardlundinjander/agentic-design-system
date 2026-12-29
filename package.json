@@ -9,14 +9,30 @@
     "tokens:validate": "node scripts/validate-tokens.mjs",
     "tokens:contrast": "node scripts/check-contrast.mjs",
     "lint:hardcoded": "node scripts/lint-hardcoded.mjs",
+    "typecheck": "tsc -p tsconfig.json",
     "build": "rm -rf dist && tz build",
-    "check": "npm run tokens:validate && npm run tokens:contrast && npm run lint:hardcoded && npm run build"
+    "storybook": "npm run build && storybook dev -p 6006",
+    "storybook:build": "storybook build -o storybook-static --quiet",
+    "check": "npm run tokens:validate && npm run tokens:contrast && npm run lint:hardcoded && npm run build && npm run typecheck && npm run storybook:build"
   },
   "engines": {
     "node": ">=20"
   },
   "devDependencies": {
+    "@storybook/react-vite": "^11.1.2",
     "@terrazzo/cli": "^2.11.0",
-    "@terrazzo/plugin-css": "^2.11.0"
+    "@terrazzo/plugin-css": "^2.11.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "storybook": "^11.1.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^6.0.1",
+    "@radix-ui/react-slot": "^1.5.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }
