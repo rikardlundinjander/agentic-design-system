@@ -209,6 +209,11 @@
         "$value": "{spacing.300}",
         "$description": "Padding x of the sm button."
       }
+    },
+    "transition": {
+      "$type": "transition",
+      "$value": "{motion.transition.state}",
+      "$description": "Transition for color changes between states."
     }
   }
 }

@@ -75,6 +75,17 @@ Reasons: modes in a standard file that agents can read; less code to maintain; r
 | Four statuses (danger, warning, success, info) with the same five roles. Warning uses dark text on yellow. | White on yellow never reaches 4.5:1 while it still reads as yellow. |
 | Color is never the only signal for status. | Accessibility. |
 
+## Components
+
+| Decision | Reason |
+|---|---|
+| React and TypeScript. Components are styled with CSS Modules that use component tokens directly, e.g. `var(--button-primary-default-background)`. | One vocabulary from token to code. No translation from shadcn or Tailwind names to system names. |
+| Anatomy follows shadcn (e.g. Card, CardHeader, CardTitle), styling is the system's own. Radix is used where it adds behavior: `Slot` for `Button asChild`. | Proven structure without inheriting shadcn's look or variable names. |
+| Tailwind is not used inside components. Apps may use it; a Tailwind theme output can be added to the build when an app needs it. | Components need no utility classes, and a second naming scheme would give agents two vocabularies. |
+| Components use component tokens; a component token is added when a component needs a value, e.g. `card.footer-gap`. | The catalog and tokens show exactly what a component depends on. |
+| Every component has stories for each variant and state, and a catalog file. `npm run check` type-checks and builds Storybook. | A component that does not build or has no catalog entry is not done. |
+| Storybook has a theme switch in the toolbar that sets `data-theme` on the page. | Every component is reviewed in light and dark. |
+
 ## Size and layout
 
 | Decision | Reason |

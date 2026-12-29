@@ -1,0 +1,148 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--button-gap);
+  border: var(--button-border-width) solid transparent;
+  border-radius: var(--button-radius);
+  font-family: var(--typography-label-md-font-family);
+  font-size: var(--typography-label-md-font-size);
+  font-weight: var(--typography-label-md-font-weight);
+  line-height: var(--typography-label-md-line-height);
+  letter-spacing: var(--typography-label-md-letter-spacing);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--button-transition),
+    border-color var(--button-transition),
+    color var(--button-transition);
+}
+
+.button:focus-visible {
+  outline: var(--button-focus-border-width) solid var(--button-focus-border);
+  outline-offset: var(--button-focus-offset);
+}
+
+.button:disabled,
+.button[aria-disabled='true'] {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Sizes: fixed heights so buttons and inputs of the same size align */
+
+.sm {
+  height: var(--button-sm-height);
+  padding-inline: var(--button-sm-padding-x);
+  font-family: var(--typography-label-sm-font-family);
+  font-size: var(--typography-label-sm-font-size);
+  font-weight: var(--typography-label-sm-font-weight);
+  line-height: var(--typography-label-sm-line-height);
+  letter-spacing: var(--typography-label-sm-letter-spacing);
+}
+
+.md {
+  height: var(--button-md-height);
+  padding-inline: var(--button-md-padding-x);
+}
+
+.lg {
+  height: var(--button-lg-height);
+  padding-inline: var(--button-lg-padding-x);
+}
+
+.sm svg {
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+}
+
+.md svg {
+  width: var(--size-icon-md);
+  height: var(--size-icon-md);
+}
+
+.lg svg {
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+}
+
+/* Primary */
+
+.primary {
+  background-color: var(--button-primary-default-background);
+  color: var(--button-primary-default-text);
+}
+
+.primary:hover {
+  background-color: var(--button-primary-hover-background);
+  color: var(--button-primary-hover-text);
+}
+
+.primary:active {
+  background-color: var(--button-primary-pressed-background);
+  color: var(--button-primary-pressed-text);
+}
+
+.primary:disabled,
+.primary[aria-disabled='true'] {
+  background-color: var(--button-primary-disabled-background);
+  color: var(--button-primary-disabled-text);
+}
+
+/* Secondary */
+
+.secondary {
+  background-color: var(--button-secondary-default-background);
+  border-color: var(--button-secondary-default-border);
+  color: var(--button-secondary-default-text);
+}
+
+.secondary:hover {
+  background-color: var(--button-secondary-hover-background);
+  border-color: var(--button-secondary-hover-border);
+  color: var(--button-secondary-hover-text);
+}
+
+.secondary:active {
+  background-color: var(--button-secondary-pressed-background);
+  border-color: var(--button-secondary-pressed-border);
+  color: var(--button-secondary-pressed-text);
+}
+
+.secondary:disabled,
+.secondary[aria-disabled='true'] {
+  background-color: var(--button-secondary-disabled-background);
+  border-color: var(--button-secondary-disabled-border);
+  color: var(--button-secondary-disabled-text);
+}
+
+/* Ghost */
+
+.ghost {
+  background-color: var(--button-ghost-default-background);
+  color: var(--button-ghost-default-text);
+}
+
+.ghost:hover {
+  background-color: var(--button-ghost-hover-background);
+  color: var(--button-ghost-hover-text);
+}
+
+.ghost:active {
+  background-color: var(--button-ghost-pressed-background);
+  color: var(--button-ghost-pressed-text);
+}
+
+.ghost:disabled,
+.ghost[aria-disabled='true'] {
+  background-color: var(--button-ghost-disabled-background);
+  color: var(--button-ghost-disabled-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}
