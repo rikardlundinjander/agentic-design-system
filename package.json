@@ -9,13 +9,14 @@
     "tokens:validate": "node scripts/validate-tokens.mjs",
     "tokens:contrast": "node scripts/check-contrast.mjs",
     "lint:hardcoded": "node scripts/lint-hardcoded.mjs",
-    "build": "node scripts/build-tokens.mjs",
+    "build": "rm -rf dist && tz build",
     "check": "npm run tokens:validate && npm run tokens:contrast && npm run lint:hardcoded && npm run build"
   },
   "engines": {
     "node": ">=20"
   },
   "devDependencies": {
-    "style-dictionary": "^5.8.1"
+    "@terrazzo/cli": "^2.11.0",
+    "@terrazzo/plugin-css": "^2.11.0"
   }
 }

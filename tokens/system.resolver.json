@@ -1,0 +1,51 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
+  "name": "Agentic Design System",
+  "version": "2025.10",
+  "description": "How the token files combine. Foundation is always on; color and viewport each pick one context.",
+  "resolutionOrder": [
+    { "$ref": "#/sets/foundation" },
+    { "$ref": "#/modifiers/color" },
+    { "$ref": "#/modifiers/viewport" },
+    { "$ref": "#/sets/component" }
+  ],
+  "sets": {
+    "foundation": {
+      "sources": [
+        { "$ref": "primitive/color.tokens.json" },
+        { "$ref": "primitive/dimension.tokens.json" },
+        { "$ref": "primitive/layout.tokens.json" },
+        { "$ref": "primitive/motion.tokens.json" },
+        { "$ref": "primitive/typography.tokens.json" },
+        { "$ref": "semantic/base.tokens.json" },
+        { "$ref": "semantic/motion.tokens.json" },
+        { "$ref": "semantic/typography.tokens.json" }
+      ]
+    },
+    "component": {
+      "sources": [
+        { "$ref": "component/button.tokens.json" },
+        { "$ref": "component/input.tokens.json" }
+      ]
+    }
+  },
+  "modifiers": {
+    "color": {
+      "description": "Color scheme.",
+      "default": "light",
+      "contexts": {
+        "light": [{ "$ref": "semantic/color.light.tokens.json" }],
+        "dark": [{ "$ref": "semantic/color.dark.tokens.json" }]
+      }
+    },
+    "viewport": {
+      "description": "Layout grid per breakpoint.",
+      "default": "desktop",
+      "contexts": {
+        "desktop": [{ "$ref": "semantic/grid.desktop.tokens.json" }],
+        "tablet": [{ "$ref": "semantic/grid.tablet.tokens.json" }],
+        "mobile": [{ "$ref": "semantic/grid.mobile.tokens.json" }]
+      }
+    }
+  }
+}

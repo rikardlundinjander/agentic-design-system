@@ -35,7 +35,25 @@ Every decision that shapes the system, with the reason. Agents read this file be
 | Three layers. Primitives reference nothing; semantic references primitives; component references semantic. Padding, gap and radius in components may reference primitives until three components share the same value and intent. Color always goes through semantic. | Predictable aliasing; one place to change each decision. |
 | Composite tokens for typography and transitions only. | These values are always applied together. Borders and shadows combine differently per component. |
 | Typography composites and transitions are owned by code. Figma stores typography as five variables per role and cannot store transitions; the import script builds the composites. | Figma's format should not decide the code's format. |
-| In CSS, each typography composite becomes one variable per property, e.g. `--typography-body-md-font-size`. No shorthand. | The CSS `font` shorthand drops letter spacing and broke line height in the build. |
+| In CSS, each typography composite becomes one variable per property, e.g. `--typography-body-md-font-size`. No shorthand. | The CSS `font` shorthand drops letter spacing. One variable per property keeps every value addressable. |
+| How token files combine is described in `tokens/system.resolver.json` (DTCG Resolver Module 2025.10): a foundation set, a component set, and two modifiers, color (light, dark) and viewport (desktop, tablet, mobile). The check fails if a token file is not listed in it. | Modes live in a standard file that the build tool and agents both read, not in build-script logic. |
+
+## Build tool
+
+Decision: **Terrazzo** builds `dist/css/tokens.css` from the resolver. Replaced Style Dictionary on 29 December 2026.
+
+Both tools were run on the same tokens and the resolved values were compared: identical in every scope (light, dark by attribute, dark by system preference, tablet, mobile). The only differences were notation (`150ms` vs `0.15s`, quoted font names).
+
+| Criterion | Style Dictionary 5.8 | Terrazzo 2.11 | Own script |
+|---|---|---|---|
+| Reads DTCG 2025.10 colors and dimensions | Yes | Yes | Would have to be written |
+| Modes | Not a concept: five separate runs and a custom output format, with the logic in a build script | Reads the standard resolver file; each mode block contains only the tokens that change | Would have to implement resolver semantics |
+| Typography composites | Shorthand broke line height; expanded variables lost their references | Expanded variables keep their references | Full control |
+| Build code to maintain | About 90 lines | About 30 lines of config | About 150 lines for CSS only, more per platform |
+| Platforms | Widest: web, iOS, Android and more | CSS, Sass, JS/TS, Swift, Tailwind | Only what we write |
+| Community and documentation | Largest | Smaller | None outside this repo |
+
+Reasons: modes in a standard file that agents can read; less code to maintain; references kept all the way to CSS. An own script was rejected because the translation to each platform is the same problem for everyone and adds nothing distinctive. Revisit if an Android output is needed and Terrazzo does not provide one: Style Dictionary can read the same token files.
 | Line height is a px dimension inside the typography composite. | Matches the 4px grid. To verify: DTCG 2025.10 may expect a unitless number for `lineHeight`; adjust in the build if a tool rejects it. |
 
 ## Typography

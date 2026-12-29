@@ -123,6 +123,25 @@ for (const combo of combinations(modeAxes)) {
   }
 }
 
+// ---------- resolver covers every file ----------
+
+const RESOLVER = join(TOKENS, 'system.resolver.json');
+try {
+  const resolver = JSON.parse(readFileSync(RESOLVER, 'utf8'));
+  const refs = new Set();
+  (function collect(node) {
+    if (Array.isArray(node)) return node.forEach(collect);
+    if (node && typeof node === 'object') {
+      if (typeof node.$ref === 'string' && !node.$ref.startsWith('#')) refs.add(join('tokens', node.$ref));
+      Object.values(node).forEach(collect);
+    }
+  })(resolver);
+  for (const f of files) if (!refs.has(f.file)) err(f.file, '', 'is not listed in tokens/system.resolver.json, so it is never built. Add it to a set or a modifier context.');
+  for (const r of refs) if (!files.some(f => f.file === r)) err('tokens/system.resolver.json', r, 'points to a file that does not exist');
+} catch (e) {
+  err('tokens/system.resolver.json', '', `missing or invalid: ${e.message}`);
+}
+
 // ---------- report ----------
 
 const count = files.reduce((n, f) => n + Object.keys(f.tokens).length, 0);
