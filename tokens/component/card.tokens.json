@@ -15,15 +15,15 @@
       "$value": "{border-width.default}",
       "$description": "Border width of a card."
     },
-    "radius": {
-      "$type": "dimension",
-      "$value": "{radius.container}",
-      "$description": "Corner radius of a card."
+    "description": {
+      "$type": "color",
+      "$value": "{color.text.secondary}",
+      "$description": "Supporting text under a card title."
     },
-    "padding": {
+    "footer-gap": {
       "$type": "dimension",
-      "$value": "{spacing.600}",
-      "$description": "Space inside a card, on all sides."
+      "$value": "{spacing.200}",
+      "$description": "Space between actions in a card footer."
     },
     "gap": {
       "$type": "dimension",
@@ -35,25 +35,25 @@
       "$value": "{spacing.100}",
       "$description": "Space between the title and description in a card header."
     },
-    "title": {
-      "$type": "color",
-      "$value": "{color.text.primary}",
-      "$description": "Title text in a card."
-    },
-    "description": {
-      "$type": "color",
-      "$value": "{color.text.secondary}",
-      "$description": "Supporting text under a card title."
-    },
-    "footer-gap": {
+    "padding": {
       "$type": "dimension",
-      "$value": "{spacing.200}",
-      "$description": "Space between actions in a card footer."
+      "$value": "{spacing.600}",
+      "$description": "Space inside a card, on all sides."
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.container}",
+      "$description": "Corner radius of a card."
     },
     "text": {
       "$type": "color",
       "$value": "{color.text.primary}",
       "$description": "Body text inside a card."
+    },
+    "title": {
+      "$type": "color",
+      "$value": "{color.text.primary}",
+      "$description": "Title text in a card."
     }
   }
 }

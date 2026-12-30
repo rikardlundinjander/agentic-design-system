@@ -5,7 +5,6 @@
   "type": "module",
   "description": "A design system built for agents: DTCG tokens as source of truth, a component catalog, and checks that stop mistakes.",
   "scripts": {
-    "tokens:import": "node scripts/import-figma.mjs",
     "tokens:validate": "node scripts/validate-tokens.mjs",
     "tokens:contrast": "node scripts/check-contrast.mjs",
     "lint:hardcoded": "node scripts/lint-hardcoded.mjs",
@@ -13,7 +12,10 @@
     "build": "rm -rf dist && tz build",
     "storybook": "npm run build && storybook dev -p 6006",
     "storybook:build": "storybook build -o storybook-static --quiet",
-    "check": "npm run tokens:validate && npm run tokens:contrast && npm run lint:hardcoded && npm run build && npm run typecheck && npm run storybook:build"
+    "check": "node scripts/format-tokens.mjs --check && npm run tokens:validate && npm run tokens:contrast && npm run sync:test && npm run lint:hardcoded && npm run build && npm run typecheck && npm run plugin:build && npm run storybook:build",
+    "tokens:format": "node scripts/format-tokens.mjs",
+    "sync:test": "node scripts/test-figma-sync.mjs",
+    "plugin:build": "node figma-plugin/build.mjs"
   },
   "engines": {
     "node": ">=20"
@@ -25,6 +27,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "esbuild": "^0.28.2",
     "storybook": "^11.1.2",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"

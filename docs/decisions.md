@@ -19,7 +19,10 @@ Every decision that shapes the system, with the reason. Agents read this file be
 | Color modes: light and dark. Viewport modes: desktop, tablet, mobile. | Viewport modes hold the grid today and leave room for responsive type. |
 | One brand. | No second brand exists yet. A brand layer between primitive and semantic is added when one does. |
 | Figma plan is not Enterprise, so code-to-Figma sync is manual (a plugin button, or Claude via the Figma connection). | The Figma REST API for variables needs Enterprise. |
-| Figma-to-repo sync is deferred. | Not needed until values are being copied from Figma to JSON by hand. Then try Tokens Studio, then a custom plugin. |
+| A Figma plugin (`figma-plugin/`) syncs both ways: "Update Figma from repo" after a merge, "Create pull request" from a Figma branch. It replaces the one-off import script. | Without Enterprise, the Figma REST API cannot write variables, so a plugin is the way to sync. One plugin for both directions keeps a single translation. |
+| The translation between DTCG files and Figma variables lives in one module, `scripts/lib/dtcg-figma.mjs`, used by the plugin and by `npm run sync:test`. | The plugin and the checks can never disagree about the format. |
+| Sync never deletes. Variables only in Figma, and tokens only in the repo, are listed and kept. Renames come from `tokens/renames.json`. | A missing token can be a mistake or a rename; only a person can tell. |
+| Token files are formatted exactly as the sync writes them; `npm run check` fails on unformatted files (`npm run tokens:format` fixes them). | A pull request from Figma then only shows real changes. |
 | UI base: shadcn as a starting point, rewritten to the system's tokens, with Radix underneath. Radix directly where shadcn's anatomy is wrong. Decided per component. | One vocabulary for the agent; no translation layer from shadcn names to system names. |
 | Repo language: English. | Colleagues outside Sweden and all agent tools can read it. |
 
