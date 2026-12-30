@@ -51,7 +51,7 @@ Otherwise make the most reasonable choice and state it in the pull request.
 
 - Hardcode design values in components.
 - Edit generated files in `dist/` or `storybook-static/`. Edit `tokens/` and rebuild.
-- Edit the main Figma file directly. It is synced from main after a merge.
+- Edit the main Figma file directly. It is synced from main after a merge with the plugin in `figma-plugin/`.
 - Delete a token. Flag it in the pull request with where it is still used.
 - Build a substitute for a component listed as "not built yet" in INDEX under another name.
 - Reverse a decision in `docs/decisions.md` without updating it.
@@ -61,11 +61,14 @@ Otherwise make the most reasonable choice and state it in the pull request.
 | Command | Does |
 |---|---|
 | `npm run check` | Everything below, in order. Run before every pull request. |
+| `npm run tokens:format` | Formats token files the way the Figma sync writes them |
 | `npm run tokens:validate` | DTCG structure, aliases, layers, modes, descriptions, resolver coverage |
 | `npm run tokens:contrast` | WCAG AA for every pair in `ds.config.json`, in light and dark |
+| `npm run sync:test` | Tests the translation between token files and Figma variables |
 | `npm run lint:hardcoded` | Hardcoded values in `components/` |
 | `npm run build` | Tokens to `dist/css/tokens.css` with Terrazzo |
 | `npm run typecheck` | TypeScript |
+| `npm run plugin:build` | Builds the Figma sync plugin to `dist/figma-plugin.zip` |
 | `npm run storybook` | Build tokens and start Storybook on port 6006 |
 
 ## Starting a new project from this template

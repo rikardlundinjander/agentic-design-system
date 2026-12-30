@@ -10,7 +10,7 @@ A design system built for agents: tokens as the source of truth, components that
 - **Build:** Terrazzo turns tokens into `dist/css/tokens.css`.
 - **Components** in `components/` are React with CSS Modules that use component tokens. Each has stories and a catalog file.
 - **Checks:** `npm run check` validates tokens, contrast, hardcoded values, types and the Storybook build. It runs on every pull request, and main only accepts merges that pass.
-- **Figma** ([Agentic Design System, Foundation](https://www.figma.com/design/NLHyLpHwzSvNo5GOh88Awi/Agentic-Design-System---Foundation)) mirrors main. Variables are synced from code after a merge.
+- **Figma** ([Agentic Design System, Foundation](https://www.figma.com/design/NLHyLpHwzSvNo5GOh88Awi/Agentic-Design-System---Foundation)) mirrors main. The [sync plugin](figma-plugin/README.md) updates Figma from the repo after a merge, and turns changes in a Figma branch into a pull request. Download: [figma-plugin.zip](https://rikardlundinjander.github.io/agentic-design-system/figma-plugin.zip).
 
 ## Making a change
 

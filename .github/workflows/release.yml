@@ -29,6 +29,8 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run storybook:build
+      - run: npm run plugin:build
+      - run: cp dist/figma-plugin.zip storybook-static/figma-plugin.zip
       - uses: actions/upload-pages-artifact@v3
         with:
           path: storybook-static
