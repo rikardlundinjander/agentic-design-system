@@ -1,82 +1,141 @@
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 16px; font: 12px/16px Inter, system-ui, sans-serif; color: var(--figma-color-text); background: var(--figma-color-bg); }
-  h2 { font-size: 12px; font-weight: 600; margin: 0 0 8px; }
-  section { padding: 12px 0; border-top: 1px solid var(--figma-color-border); }
-  section:first-of-type { border-top: 0; padding-top: 0; }
-  label { display: block; color: var(--figma-color-text-secondary); margin: 8px 0 4px; }
-  input { width: 100%; height: 28px; padding: 0 8px; border: 1px solid var(--figma-color-border); border-radius: 4px; background: var(--figma-color-bg); color: var(--figma-color-text); font: inherit; }
+  html, body { margin: 0; }
+  body {
+    font: 11px/16px Inter, system-ui, sans-serif;
+    color: var(--figma-color-text, #111);
+    background: var(--figma-color-bg, #fff);
+  }
+  button { font: inherit; cursor: pointer; }
+  button:disabled { cursor: default; }
+  button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--figma-color-border-selected, #0d99ff); outline-offset: 1px; }
+
+  header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; }
+  header h1 { margin: 0; font-size: 13px; line-height: 20px; font-weight: 600; }
+  .repo { color: var(--figma-color-text-secondary, #666); }
+  .link { border: 0; background: none; padding: 4px 6px; margin-right: -6px; border-radius: 4px; color: var(--figma-color-text, #111); }
+  .link:hover { background: var(--figma-color-bg-hover, #f0f0f0); }
+
+  main { display: flex; flex-direction: column; gap: 8px; padding: 0 16px 16px; }
+  .card { padding: 12px; border-radius: 8px; background: var(--figma-color-bg-secondary, #f5f5f5); }
+  .card h2 { margin: 0; font-size: 11px; line-height: 16px; font-weight: 600; }
+  .card p { margin: 4px 0 0; color: var(--figma-color-text-secondary, #666); }
+  .head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .count { font-size: 11px; font-weight: 600; color: var(--figma-color-text-secondary, #666); font-variant-numeric: tabular-nums; }
+  .count.has { color: var(--figma-color-text, #111); }
+
+  .primary, .secondary { width: 100%; height: 32px; margin-top: 12px; border: 0; border-radius: 6px; font-weight: 500; }
+  .primary { background: var(--figma-color-bg-brand, #0d99ff); color: var(--figma-color-text-onbrand, #fff); }
+  .secondary { background: var(--figma-color-bg, #fff); color: var(--figma-color-text, #111); }
+  .primary:disabled, .secondary:disabled { opacity: 0.4; }
+
+  details { margin-top: 8px; }
+  summary { cursor: pointer; color: var(--figma-color-text-secondary, #666); }
+  ul { margin: 4px 0 0; padding: 0; list-style: none; max-height: 132px; overflow: auto; }
+  li { padding: 2px 0; word-break: break-all; }
+  .warnings li { color: var(--figma-color-text-warning, #b86200); }
+  .result { margin-top: 8px; }
+  .result a { color: var(--figma-color-text-brand, #0d99ff); cursor: pointer; text-decoration: underline; }
+
+  .status { min-height: 16px; color: var(--figma-color-text-secondary, #666); white-space: pre-wrap; }
+  .status.error { color: var(--figma-color-text-danger, #d1293d); }
+
+  #settings { padding: 0 16px 16px; }
+  #settings .card { display: flex; flex-direction: column; gap: 8px; }
+  label { display: flex; flex-direction: column; gap: 4px; color: var(--figma-color-text-secondary, #666); }
+  input {
+    height: 28px; padding: 0 8px; border: 0; border-radius: 4px; font: inherit;
+    color: var(--figma-color-text, #111); background: var(--figma-color-bg, #fff);
+  }
   .row { display: flex; gap: 8px; }
-  .row > div { flex: 1; }
-  button { height: 32px; padding: 0 12px; border: 0; border-radius: 6px; font: inherit; font-weight: 500; cursor: pointer; background: var(--figma-color-bg-brand); color: var(--figma-color-text-onbrand); }
-  button.secondary { background: var(--figma-color-bg-secondary); color: var(--figma-color-text); }
-  button:disabled { opacity: 0.4; cursor: default; }
-  .actions { display: flex; gap: 8px; margin-top: 12px; }
-  .muted { color: var(--figma-color-text-secondary); }
-  .warn { color: var(--figma-color-text-warning); }
-  .error { color: var(--figma-color-text-danger); white-space: pre-wrap; }
-  ul { margin: 4px 0 0; padding-left: 16px; max-height: 120px; overflow: auto; }
-  li { margin: 2px 0; word-break: break-all; }
-  .count { font-weight: 600; }
-  a { color: var(--figma-color-text-brand); cursor: pointer; }
+  .row label { flex: 1; min-width: 0; }
+  .hint { color: var(--figma-color-text-secondary, #666); }
 </style>
 
-<section>
-  <h2>Repository</h2>
-  <div class="row">
-    <div><label for="owner">Owner</label><input id="owner" value="rikardlundinjander"></div>
-    <div><label for="repo">Repository</label><input id="repo" value="agentic-design-system"></div>
+<header>
+  <div>
+    <h1>Token sync</h1>
+    <div class="repo" id="repo-line"></div>
   </div>
-  <label for="branch">Branch</label><input id="branch" value="main">
-  <label for="token">GitHub token (only needed to create pull requests)</label>
-  <input id="token" type="password" placeholder="Fine-grained token: Contents and Pull requests, read and write">
-  <div class="actions">
-    <button id="compare">Compare</button>
-    <button id="save" class="secondary">Save settings</button>
+  <button class="link" id="toggle-settings" aria-expanded="false" aria-controls="settings">Settings</button>
+</header>
+
+<section id="settings" hidden>
+  <div class="card">
+    <div class="row">
+      <label>Owner<input id="owner"></label>
+      <label>Repository<input id="repo"></label>
+    </div>
+    <label>Branch<input id="branch"></label>
+    <label>GitHub token<input id="token" type="password" autocomplete="off" placeholder="Needed to create pull requests"></label>
+    <p class="hint">Fine-grained token for this repository only, with Contents and Pull requests set to Read and write. Saved in your Figma on this computer.</p>
+    <button class="primary" id="save" style="margin-top: 4px">Save settings</button>
   </div>
-  <p id="status" class="muted"></p>
 </section>
 
-<section id="pull-section" hidden>
-  <h2>Repo to Figma</h2>
-  <p id="pull-summary"></p>
-  <ul id="pull-list"></ul>
-  <p class="muted">Updates variables by name. Nothing is deleted; variables only in Figma are listed.</p>
-  <div class="actions"><button id="pull">Update Figma from repo</button></div>
-</section>
+<main>
+  <div class="card">
+    <div class="head"><h2>Compare</h2><span class="count" id="compare-count"></span></div>
+    <p>Reads the token files from GitHub and shows what differs in each direction. Changes nothing.</p>
+    <button class="primary" id="compare">Compare</button>
+  </div>
 
-<section id="push-section" hidden>
-  <h2>Figma to repo</h2>
-  <p id="push-summary"></p>
-  <ul id="push-list"></ul>
-  <ul id="push-warnings" class="warn"></ul>
-  <p class="muted">Make token changes in a Figma branch. The main Figma file is updated from the repo after a merge.</p>
-  <div class="actions"><button id="push">Create pull request</button></div>
-  <p id="pr"></p>
-</section>
+  <div class="card">
+    <div class="head"><h2>Update Figma from repo</h2><span class="count" id="pull-count">–</span></div>
+    <p>Run in the main file after a merge. Updates variables by name. Nothing is deleted.</p>
+    <details id="pull-details" hidden><summary>Show changes</summary><ul id="pull-list"></ul></details>
+    <button class="secondary" id="pull" disabled>Update Figma</button>
+  </div>
+
+  <div class="card">
+    <div class="head"><h2>Create pull request</h2><span class="count" id="push-count">–</span></div>
+    <p>Run in a branch or copy where you changed variables. Opens a pull request with the changed token files.</p>
+    <details id="push-details" hidden><summary>Show changes</summary><ul id="push-list"></ul></details>
+    <ul class="warnings" id="push-warnings"></ul>
+    <button class="secondary" id="push" disabled>Create pull request</button>
+    <div class="result" id="pr"></div>
+  </div>
+
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+</main>
 
 <script>
 const $ = id => document.getElementById(id);
 const api = 'https://api.github.com';
+const DEFAULTS = { owner: 'rikardlundinjander', repo: 'agentic-design-system', branch: 'main', token: '' };
+let cfg = { ...DEFAULTS };
 let compared = null;
 
-const settings = () => ({ owner: $('owner').value.trim(), repo: $('repo').value.trim(), branch: $('branch').value.trim() || 'main', token: $('token').value.trim() });
-const status = (text, cls = 'muted') => { $('status').className = cls; $('status').textContent = text; };
 const send = msg => parent.postMessage({ pluginMessage: msg }, '*');
+const status = (text, error = false) => { $('status').textContent = text; $('status').className = error ? 'status error' : 'status'; };
+
+function showSettings(open) {
+  $('settings').hidden = !open;
+  $('toggle-settings').setAttribute('aria-expanded', String(open));
+  $('toggle-settings').textContent = open ? 'Close' : 'Settings';
+}
+function renderRepoLine() {
+  $('repo-line').textContent = `${cfg.owner}/${cfg.repo} · ${cfg.branch}${cfg.token ? '' : ' · no token'}`;
+}
+function fillSettings() { for (const k of Object.keys(DEFAULTS)) $(k).value = cfg[k] || ''; }
+function readSettings() {
+  return { owner: $('owner').value.trim(), repo: $('repo').value.trim(), branch: $('branch').value.trim() || 'main', token: $('token').value.trim() };
+}
 
 async function gh(path, opts = {}) {
-  const s = settings();
-  const headers = { Accept: opts.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) };
-  if (s.token) headers.Authorization = `Bearer ${s.token}`;
+  const headers = { Accept: opts.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json' };
+  if (opts.body) headers['Content-Type'] = 'application/json';
+  if (cfg.token) headers.Authorization = `Bearer ${cfg.token}`;
   const res = await fetch(`${api}${path}`, { method: opts.method || 'GET', headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(`GitHub ${res.status} on ${path}: ${text.slice(0, 200)}`);
+    const hint = res.status === 401 ? ' Check the token in Settings.' : res.status === 404 ? ' Check owner, repository and branch in Settings, and that the token has access.' : '';
+    throw new Error(`GitHub answered ${res.status}.${hint}\n${text.slice(0, 160)}`);
   }
   return opts.raw ? res.text() : res.json();
 }
-const repoPath = p => `/repos/${settings().owner}/${settings().repo}${p}`;
-const fileUrl = path => repoPath(`/contents/${path}?ref=${encodeURIComponent(settings().branch)}`);
+const repoPath = p => `/repos/${cfg.owner}/${cfg.repo}${p}`;
+const fileUrl = path => repoPath(`/contents/${path}?ref=${encodeURIComponent(cfg.branch)}`);
 
 async function loadRepo() {
   const resolver = JSON.parse(await gh(fileUrl('tokens/system.resolver.json'), { raw: true }));
@@ -99,65 +158,90 @@ async function loadRepo() {
   return { raw, text, renames };
 }
 
-function list(el, items, max = 60) {
+function fillList(el, items, max = 80) {
   el.innerHTML = '';
   for (const item of items.slice(0, max)) { const li = document.createElement('li'); li.textContent = item; el.appendChild(li); }
   if (items.length > max) { const li = document.createElement('li'); li.textContent = `and ${items.length - max} more`; el.appendChild(li); }
+}
+function setCount(el, n, word) {
+  el.textContent = n === 0 ? 'In sync' : `${n} ${word}${n === 1 ? '' : 's'}`;
+  el.className = n ? 'count has' : 'count';
 }
 
 function render(result) {
   compared = result;
   const p = result.pull;
   const pullItems = [
-    ...p.rename.map(r => `rename ${r}`),
-    ...p.create.map(c => `create ${c}`),
-    ...p.update.map(u => `update ${u.name} (${u.what.join(', ')})`),
-    ...p.onlyInFigma.map(o => `only in Figma, kept: ${o}`),
+    ...p.rename.map(r => `Rename ${r}`),
+    ...p.create.map(c => `New ${c}`),
+    ...p.update.map(u => `${u.name} (${u.what.join(', ')})`),
+    ...p.onlyInFigma.map(o => `Only in Figma, kept: ${o}`),
   ];
   const pullCount = p.rename.length + p.create.length + p.update.length;
-  $('pull-summary').innerHTML = `<span class="count">${pullCount}</span> change(s): ${p.create.length} new, ${p.update.length} updated, ${p.rename.length} renamed. ${p.unchanged} in sync.`;
-  list($('pull-list'), pullItems);
+  setCount($('pull-count'), pullCount, 'change');
+  fillList($('pull-list'), pullItems);
+  $('pull-details').hidden = pullItems.length === 0;
   $('pull').disabled = pullCount === 0;
-  $('pull-section').hidden = false;
+  $('pull').className = pullCount ? 'primary' : 'secondary';
 
   const q = result.push;
-  $('push-summary').innerHTML = `<span class="count">${q.changes.length}</span> change(s) in ${Object.keys(q.changedFiles).length} file(s).`;
-  list($('push-list'), q.changes.map(c => `${c.kind} ${c.path} (${c.file})`));
-  list($('push-warnings'), q.warnings);
-  $('push').disabled = Object.keys(q.changedFiles).length === 0;
-  $('push-section').hidden = false;
+  const fileCount = Object.keys(q.changedFiles).length;
+  setCount($('push-count'), q.changes.length, 'change');
+  fillList($('push-list'), q.changes.map(c => `${c.kind === 'new' ? 'New' : 'Changed'} ${c.path}`));
+  $('push-details').hidden = q.changes.length === 0;
+  fillList($('push-warnings'), q.warnings, 20);
+  $('push').disabled = fileCount === 0;
+  $('push').className = fileCount ? 'primary' : 'secondary';
+  $('push').textContent = !fileCount ? 'Create pull request' : cfg.token ? `Create pull request (${fileCount} file${fileCount === 1 ? '' : 's'})` : 'Add a token in Settings first';
+  if (fileCount && !cfg.token) $('push').disabled = true;
+
+  const anything = pullCount > 0 || fileCount > 0;
+  $('compare').className = anything ? 'secondary' : 'primary';
+  $('compare').textContent = 'Compare again';
+  $('compare-count').textContent = `Checked ${new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' })}`;
 }
 
-$('compare').onclick = async () => {
-  try {
-    status('Reading tokens from GitHub...');
-    const repo = await loadRepo();
-    status(`Read ${Object.keys(repo.raw).length} token files from ${settings().branch}. Comparing...`);
-    send({ type: 'compare', repo });
-  } catch (e) { status(e.message, 'error'); }
+$('toggle-settings').onclick = () => { const open = $('settings').hidden; if (open) fillSettings(); showSettings(open); };
+$('save').onclick = () => {
+  cfg = readSettings();
+  send({ type: 'save-settings', settings: cfg });
+  renderRepoLine(); showSettings(false);
+  status('Settings saved.');
+  if (compared) render(compared);
 };
 
-$('pull').onclick = () => { status('Updating Figma...'); $('pull').disabled = true; send({ type: 'apply-pull' }); };
+$('compare').onclick = async () => {
+  $('compare').disabled = true;
+  $('pr').innerHTML = '';
+  try {
+    status('Reading token files from GitHub...');
+    const repo = await loadRepo();
+    status('Comparing...');
+    send({ type: 'compare', repo });
+  } catch (e) { status(e.message, true); $('compare').disabled = false; }
+};
+
+$('pull').onclick = () => { $('pull').disabled = true; status('Updating Figma...'); send({ type: 'apply-pull' }); };
 
 $('push').onclick = async () => {
-  const s = settings();
-  if (!s.token) return status('A GitHub token is needed to create a pull request.', 'error');
+  if (!cfg.token) { showSettings(true); fillSettings(); return status('Add a GitHub token in Settings to create pull requests.', true); }
+  $('push').disabled = true;
   try {
-    $('push').disabled = true;
     status('Creating branch and commit...');
     const files = compared.push.changedFiles;
-    const base = await gh(repoPath(`/git/ref/heads/${encodeURIComponent(s.branch)}`));
+    const base = await gh(repoPath(`/git/ref/heads/${encodeURIComponent(cfg.branch)}`));
     const baseCommit = await gh(repoPath(`/git/commits/${base.object.sha}`));
     const tree = await gh(repoPath('/git/trees'), { method: 'POST', body: {
       base_tree: baseCommit.tree.sha,
       tree: Object.entries(files).map(([path, content]) => ({ path, mode: '100644', type: 'blob', content })),
     } });
     const changes = compared.push.changes;
-    const message = `Tokens from Figma: ${changes.length} change(s)`;
+    const message = `Tokens from Figma: ${changes.length} change${changes.length === 1 ? '' : 's'}`;
     const commit = await gh(repoPath('/git/commits'), { method: 'POST', body: { message, tree: tree.sha, parents: [base.object.sha] } });
     const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
     const branch = `figma/tokens-${stamp}`;
     await gh(repoPath('/git/refs'), { method: 'POST', body: { ref: `refs/heads/${branch}`, sha: commit.sha } });
+    status('Opening pull request...');
     const body = [
       'Token changes made in Figma, created by the Figma sync plugin.',
       '',
@@ -165,27 +249,34 @@ $('push').onclick = async () => {
       ...changes.map(c => `- ${c.kind}: \`${c.path}\` in \`tokens/${c.file}.tokens.json\``),
       ...(compared.push.warnings.length ? ['', '## Check before merging', ...compared.push.warnings.map(w => `- ${w}`)] : []),
     ].join('\n');
-    const pr = await gh(repoPath('/pulls'), { method: 'POST', body: { title: message, head: branch, base: s.branch, body } });
-    status('Pull request created.');
+    const pr = await gh(repoPath('/pulls'), { method: 'POST', body: { title: message, head: branch, base: cfg.branch, body } });
+    status('');
     $('pr').innerHTML = '';
-    const a = document.createElement('a'); a.textContent = `Open pull request #${pr.number}`; a.onclick = () => send({ type: 'open', url: pr.html_url });
+    const a = document.createElement('a');
+    a.textContent = `Pull request #${pr.number} created. Open on GitHub`;
+    a.onclick = () => send({ type: 'open', url: pr.html_url });
     $('pr').appendChild(a);
-  } catch (e) { status(e.message, 'error'); $('push').disabled = false; }
+  } catch (e) { status(e.message, true); $('push').disabled = false; }
 };
-
-$('save').onclick = () => { send({ type: 'save-settings', settings: settings() }); status('Settings saved in this Figma account.'); };
 
 window.onmessage = e => {
   const msg = e.data.pluginMessage;
   if (!msg) return;
-  if (msg.type === 'settings' && msg.settings) for (const k of ['owner', 'repo', 'branch', 'token']) if (msg.settings[k]) $(k).value = msg.settings[k];
-  if (msg.type === 'compared') { status('Compared.'); render(msg.result); }
+  if (msg.type === 'settings') {
+    cfg = { ...DEFAULTS, ...(msg.settings || {}) };
+    renderRepoLine();
+    if (!msg.settings) { fillSettings(); showSettings(true); status('Check the repository, then save. A token is only needed for pull requests.'); }
+  }
+  if (msg.type === 'compared') { status(''); $('compare').disabled = false; render(msg.result); }
   if (msg.type === 'pulled') {
     const r = msg.report;
-    status(`Figma updated: ${r.created} created, ${r.updated} updated, ${r.renamed} renamed.${r.errors.length ? '\n' + r.errors.join('\n') : ''}`, r.errors.length ? 'error' : 'muted');
+    const parts = [`${r.updated} updated`, `${r.created} created`, `${r.renamed} renamed`];
+    status(`Figma updated: ${parts.join(', ')}.${r.errors.length ? '\n' + r.errors.join('\n') : ''}`, r.errors.length > 0);
     render(msg.result);
   }
-  if (msg.type === 'error') status(msg.message, 'error');
+  if (msg.type === 'error') { status(msg.message, true); $('compare').disabled = false; }
 };
+
+renderRepoLine();
 send({ type: 'load-settings' });
 </script>
