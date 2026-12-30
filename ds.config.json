@@ -23,44 +23,94 @@
     "fileName": "Agentic Design System, Foundation",
     "isInput": true,
     "plan": "not-enterprise",
-    "codeToFigmaSync": "manual",
-    "figmaToRepoSync": "deferred",
-    "collections": {
-      "Primitives": {
-        "modes": {
-          "Value": "primitive/*"
-        }
-      },
-      "Theme": {
-        "modes": {
-          "Light": "semantic/color.light",
-          "Dark": "semantic/color.dark"
-        }
-      },
-      "Device": {
-        "modes": {
-          "Desktop": "semantic/base",
-          "Tablet": "semantic/base",
-          "Mobile": "semantic/base"
+    "codeToFigmaSync": "plugin",
+    "figmaToRepoSync": "plugin",
+    "sync": {
+      "collections": {
+        "Primitives": {
+          "modes": [
+            "Value"
+          ],
+          "rules": [
+            {
+              "match": "color",
+              "file": "primitive/color"
+            },
+            {
+              "match": "spacing|radius|border-width|size",
+              "file": "primitive/dimension"
+            },
+            {
+              "match": "breakpoint|columns|container",
+              "file": "primitive/layout"
+            },
+            {
+              "match": "font-family|font-weight|font-size|line-height|letter-spacing",
+              "file": "primitive/typography"
+            },
+            {
+              "match": "duration|easing",
+              "file": "primitive/motion"
+            }
+          ]
         },
-        "perMode": {
-          "grid/*": "semantic/grid.{mode}"
+        "Theme": {
+          "modes": [
+            "Light",
+            "Dark"
+          ],
+          "rules": [
+            {
+              "match": "*",
+              "perMode": {
+                "Light": "semantic/color.light",
+                "Dark": "semantic/color.dark"
+              }
+            }
+          ]
         },
-        "composite": {
-          "typography/*": "semantic/typography"
+        "Device": {
+          "modes": [
+            "Desktop",
+            "Tablet",
+            "Mobile"
+          ],
+          "rules": [
+            {
+              "match": "typography",
+              "composite": "typography",
+              "file": "semantic/typography"
+            },
+            {
+              "match": "grid",
+              "perMode": {
+                "Desktop": "semantic/grid.desktop",
+                "Tablet": "semantic/grid.tablet",
+                "Mobile": "semantic/grid.mobile"
+              }
+            },
+            {
+              "match": "*",
+              "file": "semantic/base"
+            }
+          ]
+        },
+        "Component": {
+          "modes": [
+            "Default"
+          ],
+          "rules": [
+            {
+              "match": "*",
+              "file": "component/{1}"
+            }
+          ]
         }
       },
-      "Component": {
-        "modes": {
-          "Default": "component/{group}"
-        }
-      }
-    },
-    "codeOwned": [
-      "semantic/typography",
-      "semantic/motion",
-      "primitive/typography#font-family"
-    ]
+      "codeOwned": [
+        "semantic/motion"
+      ]
+    }
   },
   "typography": {
     "fontFamily": [

@@ -2,9 +2,12 @@
 // Pure functions, no Node or Figma APIs, so the same code runs in scripts,
 // tests and the Figma plugin. Deterministic: same input, same output.
 //
+// The structure (which Figma collection and mode goes to which file) comes from
+// the `sync` section of ds.config.json. See figma-plugin/README.md.
+//
 // Figma variables are described in a plain shape:
 //   { c: collection, n: 'color/text/primary', t: 'COLOR' | 'FLOAT' | 'STRING',
-//     d: description, v: { [modeName]: { alias } | { color: [r,g,b,a] } | { raw } } }
+//     d: description, s: scopes, v: { [modeName]: { alias } | { color: [r,g,b,a] } | { raw } } }
 
 // ---------- names ----------
 
@@ -12,67 +15,82 @@ export const toPath = name => name.split('/').join('.');
 export const toName = path => path.split('.').join('/');
 const isRef = v => typeof v === 'string' && /^\{[^{}]+\}$/.test(v);
 const refPath = v => v.slice(1, -1);
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tokens';
 
-// ---------- routing: which file and mode a Figma variable belongs to ----------
-
-const PRIMITIVE_FILES = {
-  color: 'primitive/color',
-  spacing: 'primitive/dimension', radius: 'primitive/dimension', 'border-width': 'primitive/dimension', size: 'primitive/dimension',
-  breakpoint: 'primitive/layout', columns: 'primitive/layout', container: 'primitive/layout',
-  'font-family': 'primitive/typography', 'font-weight': 'primitive/typography', 'font-size': 'primitive/typography',
-  'line-height': 'primitive/typography', 'letter-spacing': 'primitive/typography',
-  duration: 'primitive/motion', easing: 'primitive/motion',
-};
-export const COLLECTIONS = {
-  Primitives: ['Value'],
-  Theme: ['Light', 'Dark'],
-  Device: ['Desktop', 'Tablet', 'Mobile'],
-  Component: ['Default'],
-};
-// Files Figma never writes: transitions cannot be stored in Figma.
-export const CODE_OWNED_FILES = ['semantic/motion'];
 const TYPO_PROPS = { 'font-family': 'fontFamily', 'font-weight': 'fontWeight', 'font-size': 'fontSize', 'line-height': 'lineHeight', 'letter-spacing': 'letterSpacing' };
 
-// Returns [{ file, mode }] for a Figma variable, or [] when it is not synced.
-export function routeVar(c, n) {
-  const first = n.split('/')[0];
-  if (c === 'Primitives') return PRIMITIVE_FILES[first] ? [{ file: PRIMITIVE_FILES[first], mode: 'Value' }] : [];
-  if (c === 'Theme') return [{ file: 'semantic/color.light', mode: 'Light' }, { file: 'semantic/color.dark', mode: 'Dark' }];
-  if (c === 'Device') {
-    if (first === 'typography') return []; // handled as composites
-    if (first === 'grid') return COLLECTIONS.Device.map(m => ({ file: `semantic/grid.${m.toLowerCase()}`, mode: m }));
-    return [{ file: 'semantic/base', mode: 'Desktop' }];
-  }
-  if (c === 'Component') return [{ file: `component/${first}`, mode: 'Default' }];
-  return [];
+// ---------- routing from the sync config ----------
+//
+// sync = {
+//   collections: { [name]: { modes: [..], rules: [rule, ...] } },   // rules: first match wins
+//   codeOwned: [file, ...]                                            // files Figma never writes
+// }
+// rule = { match: '*' | 'color' | 'spacing|radius', and one of:
+//          file: 'component/{1}'           one file; {1} is the first name segment.
+//                                          With several modes the value must be the same in all.
+//          perMode: { Light: 'file', ... } one file per mode
+//          composite: 'typography', file   five variables per role become one typography token }
+
+const matches = (rule, name) => rule.match === '*' || rule.match.split('|').includes(name.split('/')[0]);
+const fill = (template, name) => template.replace('{1}', name.split('/')[0]);
+
+function ruleFor(sync, c, n) {
+  const col = sync.collections[c];
+  if (!col) return null;
+  return col.rules.find(r => matches(r, n)) || null;
 }
 
-// Where a token in a file lives in Figma: { collection, modes }
-export function routeToken(file) {
-  if (file.startsWith('primitive/')) return { c: 'Primitives', modes: ['Value'] };
-  if (file === 'semantic/color.light') return { c: 'Theme', modes: ['Light'] };
-  if (file === 'semantic/color.dark') return { c: 'Theme', modes: ['Dark'] };
-  if (file === 'semantic/base') return { c: 'Device', modes: COLLECTIONS.Device };
-  const grid = file.match(/^semantic\/grid\.(\w+)$/);
-  if (grid) return { c: 'Device', modes: [grid[1][0].toUpperCase() + grid[1].slice(1)] };
-  if (file.startsWith('component/')) return { c: 'Component', modes: ['Default'] };
-  return null; // typography and motion are handled separately
+// Figma variable -> [{ file, mode }] (empty when not synced). Composite rules return [{ composite, file }].
+export function routeVar(sync, c, n) {
+  const rule = ruleFor(sync, c, n);
+  if (!rule) return [];
+  const modes = sync.collections[c].modes;
+  if (rule.composite) return [{ composite: rule.composite, file: rule.file }];
+  if (rule.perMode) return modes.filter(m => rule.perMode[m]).map(m => ({ file: rule.perMode[m], mode: m }));
+  return [{ file: fill(rule.file, n), mode: modes[0] }];
 }
+
+// File -> { c, modes, composite?, rule } (null when the file is not synced).
+export function routeFile(sync, file) {
+  for (const [c, col] of Object.entries(sync.collections)) {
+    for (const rule of col.rules) {
+      if (rule.composite && rule.file === file) return { c, modes: col.modes, composite: rule.composite, rule };
+      if (rule.perMode) {
+        const mode = Object.keys(rule.perMode).find(m => rule.perMode[m] === file);
+        if (mode) return { c, modes: [mode], rule };
+      }
+      if (rule.file && !rule.composite) {
+        const re = new RegExp('^' + rule.file.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace('\\{1\\}', '([^/]+)') + '$');
+        if (re.test(file)) return { c, modes: col.modes, rule };
+      }
+    }
+  }
+  return null;
+}
+
+const isCodeOwned = (sync, file) => (sync.codeOwned || []).includes(file);
 
 // ---------- types ----------
 
 const DIMENSION = new Set(['spacing', 'radius', 'border-width', 'size', 'breakpoint', 'container', 'font-size', 'line-height', 'letter-spacing']);
 
-export function dtcgType(name, figmaType) {
+// Returns a DTCG type, or null when the variable has no DTCG equivalent.
+export function dtcgType(name, figmaType, scopes = [], sample) {
   const [first, second] = name.split('/');
   if (figmaType === 'COLOR') return 'color';
+  if (figmaType === 'BOOLEAN') return null;
+  if (figmaType === 'STRING') {
+    if (typeof sample === 'string' && /^cubic-bezier\(/.test(sample)) return 'cubicBezier';
+    if (first === 'easing' || (first === 'motion' && second === 'easing')) return 'cubicBezier';
+    if (first === 'font-family' || scopes.includes('FONT_FAMILY') || /font-?family/i.test(name)) return 'fontFamily';
+    return null;
+  }
   if (first === 'columns' || (first === 'grid' && second === 'columns')) return 'number';
-  if (first === 'font-family') return 'fontFamily';
-  if (first === 'font-weight') return 'fontWeight';
+  if (first === 'font-weight' || scopes.includes('FONT_WEIGHT') || /font-?weight/i.test(name)) return 'fontWeight';
   if (first === 'duration' || (first === 'motion' && second === 'duration')) return 'duration';
-  if (first === 'easing' || (first === 'motion' && second === 'easing')) return 'cubicBezier';
-  if (DIMENSION.has(first) || first === 'grid' || figmaType === 'FLOAT') return 'dimension';
-  throw new Error(`No DTCG type rule for ${name} (${figmaType})`);
+  if (scopes.includes('OPACITY')) return 'number';
+  if (DIMENSION.has(first) || first === 'grid') return 'dimension';
+  return 'dimension';
 }
 
 export const figmaType = type =>
@@ -104,7 +122,7 @@ export function toDtcgValue(v, type, previous) {
     const rest = Array.isArray(previous) ? previous.slice(1) : ['system-ui', 'sans-serif'];
     return [v.raw, ...rest.filter(f => f !== v.raw)];
   }
-  return v.raw; // fontWeight, number
+  return typeof v.raw === 'number' ? round(v.raw) : v.raw; // fontWeight, number
 }
 
 export function toFigmaValue(value, type) {
@@ -124,34 +142,6 @@ export function valueKey(v) {
   return `raw:${typeof v.raw === 'number' ? round(v.raw, 4) : v.raw}`;
 }
 
-// ---------- scopes for new Figma variables ----------
-
-const BG = ['FRAME_FILL', 'SHAPE_FILL'], TX = ['TEXT_FILL', 'SHAPE_FILL'], BD = ['STROKE_COLOR'];
-export function scopesFor(c, n) {
-  const p = n.split('/'), first = p[0], last = p[p.length - 1];
-  if (c === 'Primitives') return first === 'spacing' ? ['GAP', 'WIDTH_HEIGHT'] : [];
-  if (c === 'Theme') return ['canvas', 'surface'].includes(p[1]) || p[1] === 'overlay' ? BG : p[1] === 'text' ? TX : p[1] === 'border' ? BD : [];
-  if (c === 'Device') {
-    if (first === 'typography') return [{ 'font-family': 'FONT_FAMILY', 'font-weight': 'FONT_WEIGHT', 'font-size': 'FONT_SIZE', 'line-height': 'LINE_HEIGHT', 'letter-spacing': 'LETTER_SPACING' }[last]];
-    if (first === 'radius') return ['CORNER_RADIUS'];
-    if (first === 'border-width') return ['STROKE_FLOAT'];
-    if (first === 'size' || (first === 'grid' && last === 'max-width')) return ['WIDTH_HEIGHT'];
-    if (first === 'grid' && (last === 'gutter' || last === 'margin')) return ['GAP'];
-    return [];
-  }
-  if (c === 'Component') {
-    if (last === 'background') return BG;
-    if (last === 'border') return BD;
-    if (['text', 'placeholder', 'label', 'description', 'title', 'message'].includes(last)) return TX;
-    if (last === 'radius') return ['CORNER_RADIUS'];
-    if (last === 'border-width') return ['STROKE_FLOAT'];
-    if (last === 'height') return ['WIDTH_HEIGHT'];
-    if (/padding|gap|offset/.test(last)) return ['GAP'];
-  }
-  return [];
-}
-export const codeSyntax = n => `var(--${n.split('/').join('-')})`;
-
 // Canonical form for comparing DTCG values: sorted keys, numbers rounded.
 export function canonical(v) {
   if (typeof v === 'number') return round(v, 4);
@@ -160,6 +150,27 @@ export function canonical(v) {
   return v;
 }
 export const sameValue = (a, b) => JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
+
+// ---------- scopes for new Figma variables ----------
+
+const BG = ['FRAME_FILL', 'SHAPE_FILL'], TX = ['TEXT_FILL', 'SHAPE_FILL'], BD = ['STROKE_COLOR'];
+export function scopesFor(c, n, ft) {
+  const p = n.split('/'), first = p[0], last = p[p.length - 1];
+  if (first === 'typography') return [{ 'font-family': 'FONT_FAMILY', 'font-weight': 'FONT_WEIGHT', 'font-size': 'FONT_SIZE', 'line-height': 'LINE_HEIGHT', 'letter-spacing': 'LETTER_SPACING' }[last] || 'ALL_SCOPES'];
+  if (c === 'Primitives') return first === 'spacing' ? ['GAP', 'WIDTH_HEIGHT'] : [];
+  if (ft === 'COLOR') {
+    if (p.includes('text') || ['text', 'placeholder', 'label', 'description', 'title', 'message'].includes(last)) return TX;
+    if (p.includes('border') || last === 'border') return BD;
+    if (['canvas', 'surface', 'overlay', 'background'].some(k => p.includes(k))) return BG;
+    return [];
+  }
+  if (first === 'radius' || last === 'radius') return ['CORNER_RADIUS'];
+  if (first === 'border-width' || last === 'border-width') return ['STROKE_FLOAT'];
+  if (first === 'size' || last === 'height' || last === 'max-width') return ['WIDTH_HEIGHT'];
+  if (/padding|gap|offset|gutter|margin/.test(last)) return ['GAP'];
+  return [];
+}
+export const codeSyntax = n => `var(--${n.split('/').join('-')})`;
 
 // ---------- token files: parse and serialize ----------
 
@@ -228,26 +239,25 @@ export function serializeFile(tokens) {
 
 // ---------- repo -> Figma: the variables Figma should have ----------
 
-export function figmaFromTokens(flat) {
-  const vars = {}; // key c|n
+export function figmaFromTokens(flat, sync) {
+  const vars = {};
   const get = (c, n, t, d) => (vars[`${c}|${n}`] ??= { c, n, t, d: d || '', v: {} });
   for (const [file, tokens] of Object.entries(flat)) {
-    if (CODE_OWNED_FILES.includes(file)) continue;
-    if (file === 'semantic/typography') {
+    if (isCodeOwned(sync, file)) continue;
+    const route = routeFile(sync, file);
+    if (!route) continue;
+    if (route.composite === 'typography') {
       for (const [path, tok] of Object.entries(tokens)) {
+        if (tok.type !== 'typography') continue;
         const role = toName(path.replace(/^typography\./, ''));
         for (const [prop, key] of Object.entries(TYPO_PROPS)) {
           const val = tok.value[key];
-          const name = `typography/${role}/${prop}`;
-          const ft = prop === 'font-family' ? 'STRING' : 'FLOAT';
-          const v = get('Device', name, ft, '');
-          for (const m of COLLECTIONS.Device) v.v[m] = isRef(val) ? { alias: toName(refPath(val)) } : { raw: val };
+          const v = get(route.c, `typography/${role}/${prop}`, prop === 'font-family' ? 'STRING' : 'FLOAT', '');
+          for (const m of route.modes) v.v[m] = isRef(val) ? { alias: toName(refPath(val)) } : { raw: val };
         }
       }
       continue;
     }
-    const route = routeToken(file);
-    if (!route) continue;
     for (const [path, tok] of Object.entries(tokens)) {
       if (tok.type === 'transition' || tok.type === 'typography') continue; // Figma cannot store these
       const v = get(route.c, toName(path), figmaType(tok.type), tok.description);
@@ -288,28 +298,39 @@ export function diffFigma(desired, actual, renames = []) {
 // ---------- Figma -> repo: merge Figma values into the repo files ----------
 
 // Returns { files: { file: string }, changes: [...], warnings: [...] }
-export function tokensFromFigma(actual, flat) {
+export function tokensFromFigma(actual, flat, sync, options = {}) {
   const next = JSON.parse(JSON.stringify(flat));
   const changes = [], warnings = [];
-  const typo = {};
+  const requireDescription = options.requireDescription ?? (file => file.startsWith('semantic/') || file.startsWith('component/'));
+  const composites = {};
   for (const v of actual) {
-    if (v.c === 'Device' && v.n.startsWith('typography/')) {
-      const parts = v.n.split('/');
-      const prop = parts.pop();
-      const role = parts.slice(1).join('.');
-      (typo[role] ??= {})[TYPO_PROPS[prop]] = v.v.Desktop;
-      continue;
-    }
-    for (const { file, mode } of routeVar(v.c, v.n)) {
-      if (CODE_OWNED_FILES.includes(file)) continue;
-      const type = dtcgType(v.n, v.t);
+    for (const route of routeVar(sync, v.c, v.n)) {
+      if (route.composite === 'typography') {
+        const parts = v.n.split('/');
+        const prop = parts.pop();
+        if (!TYPO_PROPS[prop]) { warnings.push(`${v.c}/${v.n} is not a typography property; not synced`); continue; }
+        const role = parts.slice(1).join('.');
+        const firstMode = sync.collections[v.c].modes[0];
+        ((composites[route.file] ??= {})[role] ??= {})[TYPO_PROPS[prop]] = v.v[firstMode];
+        continue;
+      }
+      const { file, mode } = route;
+      if (isCodeOwned(sync, file)) continue;
+      const sample = v.v[mode] && v.v[mode].raw;
+      const type = dtcgType(v.n, v.t, v.s || [], sample);
+      if (!type) { warnings.push(`${v.c}/${v.n} (${v.t}) has no DTCG type; not synced`); continue; }
+      const rule = ruleFor(sync, v.c, v.n);
+      const modes = sync.collections[v.c].modes;
+      if (rule.file && modes.length > 1) {
+        const keys = new Set(modes.map(m => valueKey(v.v[m])));
+        if (keys.size > 1) warnings.push(`${v.c}/${v.n} differs between modes but ${file} holds one value. Add a perMode rule in ds.config.json.`);
+      }
       const path = toPath(v.n);
       const tokens = (next[file] ??= {});
       const existing = tokens[path];
       const value = toDtcgValue(v.v[mode], type, existing?.value);
       if (!existing) {
-        const needsDescription = file.startsWith('semantic/') || file.startsWith('component/');
-        if (needsDescription && !v.d) warnings.push(`${v.c}/${v.n} is new and has no description in Figma. Add one: checks require it.`);
+        if (requireDescription(file) && !v.d) warnings.push(`${v.c}/${v.n} is new and has no description in Figma. Add one: checks require it.`);
         tokens[path] = { type, value, description: v.d || undefined };
         changes.push({ kind: 'new', file, path });
       } else if (!sameValue(existing.value, value)) {
@@ -318,36 +339,88 @@ export function tokensFromFigma(actual, flat) {
       }
     }
   }
-  const typoFile = (next['semantic/typography'] ??= {});
-  for (const role of Object.keys(typo).sort()) {
-    const path = `typography.${role}`;
-    const value = {};
-    for (const key of Object.values(TYPO_PROPS)) {
-      const fv = typo[role][key];
-      if (!fv) { warnings.push(`typography/${role} is missing ${key} in Figma`); continue; }
-      value[key] = fv.alias ? `{${toPath(fv.alias)}}` : fv.raw;
-    }
-    const existing = typoFile[path];
-    if (!existing) {
-      warnings.push(`typography/${role} is new. Add a description in tokens/semantic/typography.tokens.json.`);
-      typoFile[path] = { type: 'typography', value };
-      changes.push({ kind: 'new', file: 'semantic/typography', path });
-    } else if (!sameValue(existing.value, value)) {
-      changes.push({ kind: 'value', file: 'semantic/typography', path, from: existing.value, to: value });
-      existing.value = value;
+  for (const [file, roles] of Object.entries(composites)) {
+    const target = (next[file] ??= {});
+    for (const role of Object.keys(roles).sort()) {
+      const path = `typography.${role}`;
+      const value = {};
+      for (const key of Object.values(TYPO_PROPS)) {
+        const fv = roles[role][key];
+        if (!fv) { warnings.push(`typography/${role} is missing ${key} in Figma`); continue; }
+        value[key] = fv.alias ? `{${toPath(fv.alias)}}` : fv.raw;
+      }
+      const existing = target[path];
+      if (!existing) {
+        if (requireDescription(file)) warnings.push(`typography/${role} is new. Add a description in tokens/${file}.tokens.json.`);
+        target[path] = { type: 'typography', value };
+        changes.push({ kind: 'new', file, path });
+      } else if (!sameValue(existing.value, value)) {
+        changes.push({ kind: 'value', file, path, from: existing.value, to: value });
+        existing.value = value;
+      }
     }
   }
   // Tokens in the repo that Figma does not have are kept, and reported.
   const inFigma = new Set();
-  for (const v of actual) for (const { file } of routeVar(v.c, v.n)) inFigma.add(`${file}|${toPath(v.n)}`);
+  for (const v of actual) for (const r of routeVar(sync, v.c, v.n)) if (r.file && !r.composite) inFigma.add(`${r.file}|${toPath(v.n)}`);
   for (const [file, tokens] of Object.entries(flat)) {
-    if (!routeToken(file)) continue;
+    const route = routeFile(sync, file);
+    if (!route || route.composite || isCodeOwned(sync, file)) continue;
     for (const [path, tok] of Object.entries(tokens)) {
       if (tok.type === 'transition') continue;
       if (!inFigma.has(`${file}|${path}`)) warnings.push(`${file}: ${path} is in the repo but not in Figma. Kept; delete or rename it in the repo if intended.`);
     }
   }
   const files = {};
-  for (const [file, tokens] of Object.entries(next)) files[file] = serializeFile(tokens);
+  for (const [file, tokens] of Object.entries(next)) if (Object.keys(tokens).length) files[file] = serializeFile(tokens);
   return { files, changes, warnings };
+}
+
+// ---------- bootstrap: a structure for a repo without tokens ----------
+
+// collections: [{ name, modes: [..] }] from Figma; actual: Figma variables.
+// One file per first name segment for single-mode collections, one file per mode
+// for multi-mode collections, and typography composites when found.
+export function inferSync(collections, actual) {
+  const sync = { collections: {}, codeOwned: [] };
+  for (const col of collections) {
+    const s = slug(col.name);
+    const names = actual.filter(v => v.c === col.name).map(v => v.n);
+    const rules = [];
+    const typo = names.filter(n => n.startsWith('typography/'));
+    if (typo.length && typo.every(n => TYPO_PROPS[n.split('/').pop()] && n.split('/').length >= 3)) {
+      rules.push({ match: 'typography', composite: 'typography', file: `${s}/typography` });
+    }
+    if (col.modes.length === 1) rules.push({ match: '*', file: `${s}/{1}` });
+    else rules.push({ match: '*', perMode: Object.fromEntries(col.modes.map(m => [m, `${s}/${slug(m)}`])) });
+    sync.collections[col.name] = { modes: col.modes, rules };
+  }
+  return sync;
+}
+
+// A DTCG resolver for the files a sync config produces.
+export function buildResolver(sync, files, name = 'Design tokens') {
+  const sets = {}, modifiers = {}, order = [];
+  const used = [...new Set(files)].sort();
+  for (const [c, col] of Object.entries(sync.collections)) {
+    const s = slug(c);
+    const perMode = {};
+    const always = [];
+    for (const f of used) {
+      const r = routeFile(sync, f);
+      if (!r || r.c !== c) continue;
+      if (r.rule.perMode) (perMode[r.modes[0]] ??= []).push(f);
+      else always.push(f);
+    }
+    if (always.length) { sets[s] = { sources: always.map(f => ({ $ref: `${f}.tokens.json` })) }; order.push({ $ref: `#/sets/${s}` }); }
+    const modesWithFiles = col.modes.filter(m => perMode[m]);
+    if (modesWithFiles.length) {
+      modifiers[s] = {
+        default: modesWithFiles[0],
+        contexts: Object.fromEntries(modesWithFiles.map(m => [m, perMode[m].map(f => ({ $ref: `${f}.tokens.json` }))])),
+      };
+      order.push({ $ref: `#/modifiers/${s}` });
+    }
+  }
+  return { $schema: 'https://www.designtokens.org/schemas/2025.10/resolver.json', name, version: '2025.10', resolutionOrder: order, sets, modifiers };
 }

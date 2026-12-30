@@ -88,8 +88,8 @@
   </div>
 
   <div class="card">
-    <div class="head"><h2>Create pull request</h2><span class="count" id="push-count">–</span></div>
-    <p>Run in a branch or copy where you changed variables. Opens a pull request with the changed token files.</p>
+    <div class="head"><h2 id="push-title">Create pull request</h2><span class="count" id="push-count">–</span></div>
+    <p id="push-text">Run in a branch or copy where you changed variables. Opens a pull request with the changed token files.</p>
     <details id="push-details" hidden><summary>Show changes</summary><ul id="push-list"></ul></details>
     <ul class="warnings" id="push-warnings"></ul>
     <button class="secondary" id="push" disabled>Create pull request</button>
@@ -129,6 +129,7 @@ async function gh(path, opts = {}) {
   const res = await fetch(`${api}${path}`, { method: opts.method || 'GET', headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
   if (!res.ok) {
     const text = await res.text();
+    if (opts.allow && opts.allow.includes(res.status)) return null;
     const hint = res.status === 401 ? ' Check the token in Settings.' : res.status === 404 ? ' Check owner, repository and branch in Settings, and that the token has access.' : '';
     throw new Error(`GitHub answered ${res.status}.${hint}\n${text.slice(0, 160)}`);
   }
@@ -138,7 +139,14 @@ const repoPath = p => `/repos/${cfg.owner}/${cfg.repo}${p}`;
 const fileUrl = path => repoPath(`/contents/${path}?ref=${encodeURIComponent(cfg.branch)}`);
 
 async function loadRepo() {
-  const resolver = JSON.parse(await gh(fileUrl('tokens/system.resolver.json'), { raw: true }));
+  // An empty repository answers 409 on refs; a missing branch answers 404.
+  const ref = await gh(repoPath(`/git/ref/heads/${encodeURIComponent(cfg.branch)}`), { allow: [409] });
+  if (!ref) return { bootstrap: true, empty: true, name: cfg.repo };
+  const configText = await gh(fileUrl('ds.config.json'), { raw: true, allow: [404] });
+  const config = configText ? JSON.parse(configText) : null;
+  const resolverText = await gh(fileUrl('tokens/system.resolver.json'), { raw: true, allow: [404] });
+  if (!resolverText) return { bootstrap: true, empty: false, config, name: (config && config.name) || cfg.repo };
+  const resolver = JSON.parse(resolverText);
   const refs = new Set();
   (function collect(node) {
     if (Array.isArray(node)) return node.forEach(collect);
@@ -155,7 +163,7 @@ async function loadRepo() {
   }));
   let renames = [];
   try { renames = JSON.parse(await gh(fileUrl('tokens/renames.json'), { raw: true })).renames || []; } catch (e) { /* optional */ }
-  return { raw, text, renames };
+  return { raw, text, renames, config };
 }
 
 function fillList(el, items, max = 80) {
@@ -170,6 +178,10 @@ function setCount(el, n, word) {
 
 function render(result) {
   compared = result;
+  $('push-title').textContent = result.bootstrap ? 'Set up repository' : 'Create pull request';
+  $('push-text').textContent = result.bootstrap
+    ? `The repository has no tokens yet. Opens a pull request with token files, a resolver and ds.config.json built from this file's variables.${result.empty ? ' The repository is empty, so a first commit with a README is made first.' : ''}`
+    : 'Run in a branch or copy where you changed variables. Opens a pull request with the changed token files.';
   const p = result.pull;
   const pullItems = [
     ...p.rename.map(r => `Rename ${r}`),
@@ -179,6 +191,7 @@ function render(result) {
   ];
   const pullCount = p.rename.length + p.create.length + p.update.length;
   setCount($('pull-count'), pullCount, 'change');
+  if (result.bootstrap) $('pull-count').textContent = 'No tokens in repo';
   fillList($('pull-list'), pullItems);
   $('pull-details').hidden = pullItems.length === 0;
   $('pull').disabled = pullCount === 0;
@@ -186,13 +199,14 @@ function render(result) {
 
   const q = result.push;
   const fileCount = Object.keys(q.changedFiles).length;
-  setCount($('push-count'), q.changes.length, 'change');
-  fillList($('push-list'), q.changes.map(c => `${c.kind === 'new' ? 'New' : 'Changed'} ${c.path}`));
+  setCount($('push-count'), result.bootstrap ? fileCount : q.changes.length, result.bootstrap ? 'file' : 'change');
+  fillList($('push-list'), result.bootstrap ? Object.keys(q.changedFiles) : q.changes.map(c => `${c.kind === 'new' ? 'New' : 'Changed'} ${c.path}`));
   $('push-details').hidden = q.changes.length === 0;
   fillList($('push-warnings'), q.warnings, 20);
   $('push').disabled = fileCount === 0;
   $('push').className = fileCount ? 'primary' : 'secondary';
-  $('push').textContent = !fileCount ? 'Create pull request' : cfg.token ? `Create pull request (${fileCount} file${fileCount === 1 ? '' : 's'})` : 'Add a token in Settings first';
+  $('push').textContent = !fileCount ? 'Create pull request' : !cfg.token ? 'Add a token in Settings first'
+    : result.bootstrap ? `Set up repository (${fileCount} files)` : `Create pull request (${fileCount} file${fileCount === 1 ? '' : 's'})`;
   if (fileCount && !cfg.token) $('push').disabled = true;
 
   const anything = pullCount > 0 || fileCount > 0;
@@ -229,6 +243,13 @@ $('push').onclick = async () => {
   try {
     status('Creating branch and commit...');
     const files = compared.push.changedFiles;
+    if (compared.empty) {
+      // The Git Data API needs a commit to build on; the contents API can make the first one.
+      status('Making the first commit...');
+      const readme = `# ${cfg.repo}\n\nDesign tokens in DTCG format. Token files are added by pull request from the Figma sync plugin.\n`;
+      await gh(repoPath('/contents/README.md'), { method: 'PUT', body: { message: 'Initial commit', content: btoa(readme), branch: cfg.branch } });
+      compared.empty = false;
+    }
     const base = await gh(repoPath(`/git/ref/heads/${encodeURIComponent(cfg.branch)}`));
     const baseCommit = await gh(repoPath(`/git/commits/${base.object.sha}`));
     const tree = await gh(repoPath('/git/trees'), { method: 'POST', body: {
@@ -236,13 +257,24 @@ $('push').onclick = async () => {
       tree: Object.entries(files).map(([path, content]) => ({ path, mode: '100644', type: 'blob', content })),
     } });
     const changes = compared.push.changes;
-    const message = `Tokens from Figma: ${changes.length} change${changes.length === 1 ? '' : 's'}`;
+    const message = compared.bootstrap ? 'Set up design tokens from Figma' : `Tokens from Figma: ${changes.length} change${changes.length === 1 ? '' : 's'}`;
     const commit = await gh(repoPath('/git/commits'), { method: 'POST', body: { message, tree: tree.sha, parents: [base.object.sha] } });
     const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
     const branch = `figma/tokens-${stamp}`;
     await gh(repoPath('/git/refs'), { method: 'POST', body: { ref: `refs/heads/${branch}`, sha: commit.sha } });
     status('Opening pull request...');
-    const body = [
+    const body = compared.bootstrap ? [
+      'Design tokens set up from the Figma file by the Figma sync plugin.',
+      '',
+      '## Files',
+      ...Object.keys(files).map(f => `- \`${f}\``),
+      '',
+      '## Structure',
+      'ds.config.json, under figma.sync, says which Figma collection and mode goes to which file. Rename files or change the rules there, then compare again.',
+      '',
+      '## Collections',
+      ...compared.push.warnings.map(w => `- ${w}`),
+    ].join('\n') : [
       'Token changes made in Figma, created by the Figma sync plugin.',
       '',
       '## Changes',

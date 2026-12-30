@@ -1,9 +1,11 @@
 // Figma-side sync logic, separate from the UI wiring so it can be run headless.
 import {
-  COLLECTIONS, flattenFiles, figmaFromTokens, diffFigma, tokensFromFigma, scopesFor, codeSyntax,
+  flattenFiles, figmaFromTokens, diffFigma, tokensFromFigma, scopesFor, codeSyntax, inferSync, buildResolver,
 } from '../../scripts/lib/dtcg-figma.mjs';
 
-let lastRepo = null; // { raw, text, renames } from the last compare
+// repo: { raw, text, renames, config } for a repo with tokens,
+//       { bootstrap: true, empty, config, name } for a repo without a resolver.
+let lastRepo = null;
 export const getLastRepo = () => lastRepo;
 
 export async function readVariables() {
@@ -18,16 +20,56 @@ export async function readVariables() {
       out[modeName[mid]] = val && typeof val === 'object' && val.type === 'VARIABLE_ALIAS' ? { alias: nameById[val.id] }
         : val && typeof val === 'object' && 'r' in val ? { color: [val.r, val.g, val.b, val.a] } : { raw: val };
     }
-    return { c: colName[v.variableCollectionId], n: v.name, t: v.resolvedType, d: v.description || '', v: out };
+    return { c: colName[v.variableCollectionId], n: v.name, t: v.resolvedType, d: v.description || '', s: v.scopes || [], v: out };
   });
+}
+
+export async function readCollections() {
+  const cols = await figma.variables.getLocalVariableCollectionsAsync();
+  return cols.map(c => ({ name: c.name, modes: c.modes.map(m => m.name) }));
+}
+
+function syncOf(repo) {
+  const sync = repo.config && repo.config.figma && repo.config.figma.sync;
+  if (!sync) throw new Error('ds.config.json has no figma.sync section, so the plugin does not know which collection goes to which file. Add one (see figma-plugin/README.md), or point Settings at an empty repository to set one up.');
+  return sync;
+}
+
+// A repo without tokens: build files, resolver and config from this Figma file.
+async function bootstrap(repo) {
+  const actual = await readVariables();
+  const collections = await readCollections();
+  if (!actual.length) throw new Error('This Figma file has no variables to start the repository from.');
+  const sync = inferSync(collections, actual);
+  const made = tokensFromFigma(actual, {}, sync, { requireDescription: () => false });
+  const changedFiles = {};
+  for (const [file, content] of Object.entries(made.files)) changedFiles[`tokens/${file}.tokens.json`] = content;
+  changedFiles['tokens/system.resolver.json'] = JSON.stringify(buildResolver(sync, Object.keys(made.files), repo.name), null, 2) + '\n';
+  changedFiles['tokens/renames.json'] = JSON.stringify({ renames: [] }, null, 2) + '\n';
+  const config = repo.config ? JSON.parse(JSON.stringify(repo.config)) : { name: repo.name, sourceOfTruth: 'tokens' };
+  config.figma = Object.assign({}, config.figma, { fileKey: figma.fileKey || (config.figma && config.figma.fileKey) || '', isInput: true, sync });
+  changedFiles['ds.config.json'] = JSON.stringify(config, null, 2) + '\n';
+  const perCollection = collections.map(c => `${c.name} (${c.modes.join(', ')}): ${actual.filter(v => v.c === c.name).length} variables`);
+  return {
+    bootstrap: true,
+    empty: !!repo.empty,
+    pull: { create: [], update: [], rename: [], onlyInFigma: [], unchanged: 0 },
+    push: {
+      changes: Object.keys(changedFiles).map(path => ({ kind: 'new', file: path, path })),
+      warnings: [...perCollection, ...made.warnings],
+      changedFiles,
+    },
+  };
 }
 
 export async function compare(repo) {
   lastRepo = repo;
+  if (repo.bootstrap) return bootstrap(repo);
+  const sync = syncOf(repo);
   const flat = flattenFiles(repo.raw);
   const actual = await readVariables();
-  const pull = diffFigma(figmaFromTokens(flat), actual, repo.renames || []);
-  const push = tokensFromFigma(actual, flat);
+  const pull = diffFigma(figmaFromTokens(flat, sync), actual, repo.renames || []);
+  const push = tokensFromFigma(actual, flat, sync);
   const changedFiles = {};
   for (const [file, content] of Object.entries(push.files)) {
     if (content !== repo.text[file]) changedFiles[`tokens/${file}.tokens.json`] = content;
@@ -56,8 +98,10 @@ function toFigmaValue(v, byName) {
 
 export async function applyPull() {
   if (!lastRepo) throw new Error('Compare first.');
+  if (lastRepo.bootstrap) throw new Error('The repository has no tokens yet. Create the pull request first.');
+  const sync = syncOf(lastRepo);
   const flat = flattenFiles(lastRepo.raw);
-  const desired = figmaFromTokens(flat);
+  const desired = figmaFromTokens(flat, sync);
   const actual = await readVariables();
   const plan = diffFigma(desired, actual, lastRepo.renames || []);
   const report = { created: 0, updated: 0, renamed: 0, errors: [] };
@@ -66,7 +110,7 @@ export async function applyPull() {
   const cols = await figma.variables.getLocalVariableCollectionsAsync();
   const colByName = Object.fromEntries(cols.map(c => [c.name, c]));
   const modeId = {};
-  for (const [name, modes] of Object.entries(COLLECTIONS)) {
+  for (const [name, modes] of Object.entries(sync.collections).map(([n, c]) => [n, c.modes])) {
     let col = colByName[name];
     if (!col) { col = figma.variables.createVariableCollection(name); col.renameMode(col.modes[0].modeId, modes[0]); colByName[name] = col; }
     for (const m of modes) if (!col.modes.some(x => x.name === m)) col.addMode(m);
@@ -90,7 +134,7 @@ export async function applyPull() {
   // Create missing variables first, so aliases can point to them
   for (const want of plan.create) {
     const v = figma.variables.createVariable(want.n, colByName[want.c], want.t);
-    v.scopes = scopesFor(want.c, want.n);
+    v.scopes = scopesFor(want.c, want.n, want.t);
     v.setVariableCodeSyntax('WEB', codeSyntax(want.n));
     if (want.d) v.description = want.d;
     byKey[key(want.c, want.n)] = v;

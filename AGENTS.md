@@ -9,7 +9,7 @@ Before changing anything, read in this order:
 1. `components/INDEX.md`: every component, what it is for and what to use instead.
 2. `docs/decisions.md`: every decision with its reason. Do not reverse one without saying so in the pull request.
 3. `docs/tokens.md`: what each token role means.
-4. `ds.config.json`: platforms, modes, Figma file and the contrast pairs.
+4. `ds.config.json`: platforms, modes, Figma file, which Figma collection goes to which token file (`figma.sync`) and the contrast pairs.
 5. The catalog file of any component you will touch, e.g. `components/Button/Button.md`.
 
 ## Order of work
@@ -26,7 +26,7 @@ Before changing anything, read in this order:
 - **Choose tokens by role, not by look.** Body text is `color.text.primary` even if another grey looks right. Two tokens with the same value are not interchangeable: `color.surface.accent` and `color.border.focus` are both blue for different reasons.
 - **Tertiary text is not disabled.** `color.text.tertiary` carries information and meets AA; `color.text.disabled` is for disabled controls only.
 - **Every mode has the same tokens.** A token added to `color.light` is added to `color.dark` in the same change.
-- **New token files go in `tokens/system.resolver.json`,** or they are never built.
+- **New token files go in `tokens/system.resolver.json`,** or they are never built. If Figma should sync them, they also need a rule in `ds.config.json` under `figma.sync`.
 - **New text and surface pairs go in `ds.config.json` under `contrast`,** so the check covers them.
 - **Every token in semantic and component files has a `$description`** saying when to use it, not what it looks like.
 - **Components never count grid columns.** Use flex or grid with gaps and minimum widths; columns belong to page templates.
